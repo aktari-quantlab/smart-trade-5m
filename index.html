@@ -4178,7 +4178,7 @@
       const emptyTd = document.createElement("td");
       emptyTd.colSpan = 8;
       emptyTd.style.color = "#94a3b8";
-      emptyTd.textContent = "در حال حاضر معامله بازی وجود ندارد.";
+      emptyTd.textContent = L("no_open_pos");
       emptyTr.appendChild(emptyTd);
       posBody.appendChild(emptyTr);
     }
@@ -5359,14 +5359,22 @@
 
     const sepBt = USER_GSHEET_URL.includes("?") ? "&" : "?";
     const btGoogleTunnel = USER_GSHEET_URL + sepBt + qParams.toString();
-    let rBt = await fetch(btGoogleTunnel, { cache: "no-store", redirect: "follow" }).catch(() => null);
-    if (!rBt || !rBt.ok) {
+    let jBt = null;
+    try {
+      const rBt1 = await fetch(btGoogleTunnel, { cache: "no-store", redirect: "follow" });
+      if (rBt1 && rBt1.ok) {
+        const tmpJ = await rBt1.json();
+        if (tmpJ && tmpJ.ok && Array.isArray(tmpJ.groups)) jBt = tmpJ;
+      }
+    } catch (eT1) {}
+
+    if (!jBt) {
       const btDirectFallback = ["https://", "trade-bot.", "askarimitari.", "workers.dev/?"].join("") + qParams.toString();
-      rBt = await fetch(btDirectFallback, { cache: "no-store" });
+      const rBt2 = await fetch(btDirectFallback, { cache: "no-store" });
+      if (rBt2 && rBt2.ok) jBt = await rBt2.json();
     }
-    const jBt = await rBt.json();
-    if (!rBt.ok || !jBt || !jBt.ok) {
-      throw new Error((jBt && jBt.error) || "خطا در اجرای بک‌تست روی سرور کلودفلر");
+    if (!jBt || !jBt.ok) {
+      throw new Error((jBt && jBt.error) || (getCurrentUiLang() === "en" ? "Backtest server error" : "خطا در اجرای بک‌تست روی سرور کلودفلر"));
     }
 
     const firstCount = (jBt.groups && jBt.groups[0] && jBt.groups[0].candleCount) || 500;
@@ -6321,6 +6329,7 @@
       window._lastMissedSig = "";
       applyUiLanguage(code, true);
       enforceAllRules();
+      checkUserIpCountry();
       renderNewsBox();
       renderPrimaryStats();
       refreshConnectionLayout();
