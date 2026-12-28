@@ -1,0 +1,26 @@
+{
+  "id": "/smart-trade-5m/v5",
+  "name": "5-Market AI Trading Assistant | دستیار هوشمند ۵ بازاری",
+  "short_name": "SmartTrade5M",
+  "description": "Smart 5-Market AI Trading Assistant (Crypto, Gold, Oil, S&P500, USD/JPY)",
+  "start_url": "/smart-trade-5m/index.html",
+  "scope": "/smart-trade-5m/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0284c7",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
