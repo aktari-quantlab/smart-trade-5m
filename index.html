@@ -194,7 +194,7 @@
     </div>
     <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #334155; display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; font-size:11px;">
       <span data-i18n="support_lbl" style="color:#94a3b8;">ارتباط با پشتیبانی:</span>
-      <a href="https://t.me" target="_blank" rel="noopener noreferrer" style="color:#38bdf8; text-decoration:none; font-weight:bold;">📨 @AKTari_Quant_Support_bot</a>
+      <a href="#tg-support" onclick="event.preventDefault(); window.open(['https://','t.me/','AKTari_Quant_Support_bot'].join(''),'_blank');" style="color:#38bdf8; text-decoration:none; font-weight:bold; cursor:pointer;">📨 @AKTari_Quant_Support_bot</a>
       <span style="color:#475569;">|</span>
       <a href="mailto:aktari.quantlab@gmail.com" style="color:#fbbf24; text-decoration:none; font-weight:bold;">✉️ aktari.quantlab@gmail.com</a>
     </div>
@@ -849,7 +849,7 @@
       <p style="margin-top:0;">این پلتفرم پایش، تحلیل و مدیریت خودکار معاملات در ۵ بازار کلیدی جهان (ارزهای دیجیتال، طلا، نفت خام، شاخص بورس آمریکا و جفت‌ارز دلار/ین) توسط آزمایشگاه معاملات الگوریتمی <b style="color:#fbbf24;">AKTari Quant Lab</b> و با بهره‌گیری از توان پردازش و توسعه <b style="color:#38bdf8;">هوش مصنوعی</b> طراحی و پیاده‌سازی شده است.</p>
       <p style="margin-bottom:10px; color:#94a3b8; font-size:11.5px;">هدف اصلی این سامانه، ترکیب استراتژی‌های تاییدشده چندبازاری با سپر هوشمند اخبار و شاخص ترس (VIX)، مدیریت پویا و ضد-شوک سرمایه و حفاظت از سودهای کسب‌شده در قالب صندوق امن (Vault) برای دستیابی به پایداری بلندمدت است.</p>
       <div style="padding-top:10px; border-top:1px dashed #334155; display:flex; justify-content:space-around; align-items:center; flex-wrap:wrap; gap:8px; font-size:11.5px;">
-        <a href="https://t.me" target="_blank" rel="noopener noreferrer" style="color:#38bdf8; text-decoration:none; font-weight:bold;">📨 پشتیبانی تلگرام: @AKTari_Quant_Support_bot</a>
+        <a href="#tg-support" onclick="event.preventDefault(); window.open(['https://','t.me/','AKTari_Quant_Support_bot'].join(''),'_blank');" style="color:#38bdf8; text-decoration:none; font-weight:bold; cursor:pointer;">📨 پشتیبانی تلگرام: @AKTari_Quant_Support_bot</a>
         <a href="mailto:aktari.quantlab@gmail.com" style="color:#fbbf24; text-decoration:none; font-weight:bold;">✉️ ایمیل: aktari.quantlab@gmail.com</a>
       </div>
     </div>
@@ -1087,7 +1087,7 @@
 
       if (submitIfNew) {
         if (!fullName) {
-          setGateStatusMsg("⚠️ لطفاً نام و نام خانوادگی خود را وارد کنید تا درخواست شما برای مدیر ارسال شود.", "#f59e0b");
+          setGateStatusMsg("⚠️ لطفاً گذرواژه دلخواه خود را وارد کنید تا درخواست شما برای مدیر ارسال شود.", "#f59e0b");
           return;
         }
         await fetch(MASTER_GSHEET_URL, {

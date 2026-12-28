@@ -599,38 +599,20 @@ function localizeModalAndHelpPanels(code) {
     hp.dataset.enReady = "1";
     hp.innerHTML =
       "<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #334155; padding-bottom:6px;'>" +
-        "<b style='color:#fbbf24; font-size:13px;'>📘 Comprehensive Guide: 5-Market Strategy, Cloud Schedule & Security Rules</b>" +
+        "<b style='color:#fbbf24; font-size:13px;'>📘 SmartTrade 5M User Guide & Security Rules</b>" +
         "<button type='button' onclick='toggleHelp()' style='background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;'>Close</button>" +
       "</div>" +
-      "<div style='margin-bottom:8px;'>" +
-        "<b>1. Automated Cloud Engine Schedule (Cloudflare Workers 24/7):</b><br>" +
-        "• <b>Every 3 Minutes:</b> Live price sync, SL/TP monitoring, 50% partial profit-taking, trailing stop, market-specific news scanner, VIX fear index, and dynamic <b>WTI Oil Production Floor</b> calculation.<br>" +
-        "• <b>Every 5 New Trades & 1st of Each Month:</b> Independent win-rate audit of the 5-Market Strategy against the 2020–Present benchmark (<b>161 baseline trades at 70.2% win rate</b>) with automatic dashboard & Telegram reports.<br>" +
-        "• <b>Every 6 Hours:</b> Automated monitoring of exchange compliance rules, restricted IP countries, and non-KYC deposit/withdrawal limits." +
-      "</div>" +
-      "<div style='margin-bottom:8px; overflow-x:auto;'>" +
-        "<b>2. Standard 5-Market Strategy Matrix (Timeframes, Leverage & Entry Rules):</b>" +
-        "<table style='width:100%; border-collapse:collapse; font-size:11px; margin-top:4px; background:#1e293b;'>" +
-          "<thead><tr style='background:#0284c7; color:white;'><th>Parameter</th><th>₿ BTC</th><th>🪙 GOLD</th><th>🛢️ OIL</th><th>📈 S&amp;P 500</th><th>💱 USD/JPY</th></tr></thead>" +
-          "<tbody>" +
-            "<tr><td><b>Standard Timeframe</b></td><td style='color:#4ade80;'><b>4h</b> (Green)</td><td style='color:#4ade80;'><b>1d</b> (Green)</td><td style='color:#4ade80;'><b>1d</b> (Green)</td><td style='color:#4ade80;'><b>1d</b> (Green)</td><td style='color:#4ade80;'><b>1d</b> (Green)</td></tr>" +
-            "<tr><td><b>Auto Leverage</b></td><td style='color:#4ade80;'>2x to 4x</td><td style='color:#4ade80;'>4x / 3x</td><td style='color:#4ade80;'>3x ($64 Floor)</td><td style='color:#4ade80;'>4x / 3x</td><td style='color:#4ade80;'>5x</td></tr>" +
-            "<tr><td><b>Allowed Direction</b></td><td>LONG Only</td><td>LONG / SHORT</td><td>LONG / SHORT</td><td>LONG / SHORT</td><td>LONG Only</td></tr>" +
-            "<tr><td><b>Position Sizing</b></td><td colspan='5' style='color:#4ade80;'>Dynamic <b>8% to 44%</b> of active balance with a strict <b>4.2% max risk cap</b> per trade</td></tr>" +
-          "</tbody>" +
-        "</table>" +
-      "</div>" +
       "<ul style='margin:0; padding-left:18px; line-height:1.85;'>" +
-        "<li><b>3. Exchange Selection & IP Security:</b> <b>BingX</b> is the only supported exchange offering all 5 markets (both real USDT and virtual VST), but strictly blocks IPs from <b>Iran, US, Canada, China, and Hong Kong</b>. Always connect via a static VPN in an allowed country (such as Germany or the Netherlands).</li>" +
-        "<li><b>4. Virtual Safe Vault Inside Exchange:</b> 10% of winning trade profits are locked in the bot's accounting vault without any external transfer, protecting profits from future market risk.</li>" +
-        "<li><b>5. Instant Phone Wake-Up in Deep Sleep (Web Push):</b> Open <b>⚙️ System Settings & Status</b> and tap <b>🔔 Test Phone Wake-Up (10s)</b>, then lock your screen immediately so a real cloud push notification wakes your phone after 10 seconds.</li>" +
-        "<li><b>6. Dual-Mode Toggle («🟢 Trade Mode» vs. «🧭 Explore Mode»):</b> In <b>Trade Mode</b>, every setting change is saved and synced across all your devices. Switching to <b>🧭 Explore Mode</b> pauses database syncing so you can freely test markets, timeframes, charts, news, and parameter sensitivities without affecting live trades; returning to <b>🟢 Trade Mode</b> automatically restores your active trading settings.</li>" +
-        "<li><b>7. Direction Rules (<code>LONG / SHORT</code>) & Auto SL/TP Optimization:</b> In the Smart 5-Market Portfolio, historically unprofitable directions (shorting BTC and USD/JPY) are blocked for capital safety; however, in <b>Manual Mode and the Backtest Lab</b> both <b>LONG</b> and <b>SHORT</b> are open across all 5 markets, with historically risky directions flagged with <b>⚠️</b>. Duplicate signals are prevented until an active position closes, while breakeven/trailing SL and TP optimization run continuously.</li>" +
-        "<li><b>8. Quick Reset to Optimal Market Defaults:</b> To quickly restore all analytical parameters (Timeframe, EMA, RSI, ATR multiplier, and Leverage) to any market's optimal baseline, simply switch to another market in <b>Market & Trading Mode</b> and switch back.</li>" +
-        "<li><b>9. Parameter Color Zones & Scientific Manual Ranges:</b>" +
-          "<br>• <span style='color:#4ade80; font-weight:bold;'>🟢 Green Box (Optimal Statistical Zone 2020–2026):</span> Represents validated peak settings; includes <b>EMA</b> within <code>±10%</code> of optimal, <b>RSI</b> within <code>±1</code> unit, <b>ATR Multiplier</b> within <code>±12%</code>, <b>Leverage</b> at or below standard market leverage, and <b>Position Size</b> up to <code>44%</code>." +
-          "<br>• <span style='color:#fb923c; font-weight:bold;'>🟠 Orange Box (Moderate Deviation / Caution):</span> <b>EMA</b> deviation of <code>10%–35%</code>, <b>RSI</b> deviation of <code>2–3</code> units, <b>ATR</b> deviation of <code>12%–35%</code>, or borderline timeframes." +
-          "<br>• <span style='color:#f87171; font-weight:bold;'>🔴 Red Box (High-Risk Zone with Safety Clamp):</span> <b>EMA</b> and <b>ATR</b> deviation of <code>35%–55%</code> and <b>RSI</b> deviation of <code>4–6</code> units; to prevent severe drawdowns, inputs beyond <code>±55%</code> (or <code>±6</code> RSI units) are automatically clamped at the safe boundary.</li>" +
+        "<li><b>1. Continuous 24/7 Monitoring:</b> The cloud engine continuously monitors live prices across all 5 markets, fear index, major news alerts, and automated SL/TP protection for open positions.</li>" +
+        "<li><b>2. Exchange & API Security:</b> Connect via a static VPN in an allowed region and always keep Withdrawal permissions disabled when generating exchange API keys.</li>" +
+        "<li><b>3. Safe Profit Vault:</b> Your selected share of winning trade profits is locked in accounting storage so it remains protected from subsequent market risk.</li>" +
+        "<li><b>4. Phone Wake-Up Alerts:</b> Open <b>⚙️ System Settings & Status</b> and tap <b>🔔 Test Phone Wake-Up (10s)</b> to verify background push alerts while your screen is locked.</li>" +
+        "<li><b>5. Trade Mode vs. Explore Mode:</b> <b>Trade Mode</b> saves and syncs settings across devices; <b>Explore Mode</b> lets you inspect charts and markets freely without affecting live trades.</li>" +
+        "<li><b>6. Parameter Color Zones:</b> " +
+          "<span style='color:#4ade80; font-weight:bold;'>🟢 Green:</span> Optimal standard zone | " +
+          "<span style='color:#fb923c; font-weight:bold;'>🟠 Orange:</span> Moderate deviation | " +
+          "<span style='color:#f87171; font-weight:bold;'>🔴 Red:</span> High-risk zone with capital safety clamp." +
+        "</li>" +
       "</ul>";
   }
 
