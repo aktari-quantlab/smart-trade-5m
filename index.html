@@ -179,18 +179,24 @@
     </div>
     <h3 data-i18n="gate_title" style="margin:0 0 8px 0; color:#38bdf8; text-align:center; font-size:14.5px;">🔐 احراز هویت و کنترل مجوز دسترسی</h3>
     <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:11px; font-size:11.5px; line-height:1.8; color:#e2e8f0;">
-      <p data-i18n="gate_desc" style="margin:0 0 8px 0;">دسترسی به این سامانه نیازمند تایید و صدور مجوز از سوی مدیر است. لطفاً شناسه کاربری و نام خود را وارد نمایید:</p>
+      <p data-i18n="gate_desc" style="margin:0 0 8px 0;">دسترسی به این سامانه نیازمند تایید و صدور مجوز از سوی مدیر است. لطفاً شناسه کاربری و گذرواژه خود را وارد نمایید:</p>
       <label data-i18n="gate_uid" style="color:#fbbf24; margin-top:4px;">شناسه کاربری:</label>
+      <input id="gate-user-id" class="ltr" type="text" autocomplete="off" placeholder="User ID" style="margin-top:4px;">
+      <label data-i18n="gate_name" style="color:#fbbf24; margin-top:8px;">گذرواژه:</label>
       <div style="display:flex; gap:6px; align-items:center; margin-top:4px;">
-        <input id="gate-user-id" class="ltr" type="password" autocomplete="off" placeholder="••••••••••••" style="width:auto; flex:1; min-width:0; margin-top:0;">
-        <button type="button" id="btn-toggle-gate-eye" onclick="toggleGateEye()" title="نمایش / مخفی کردن شناسه" style="width:38px; height:36px; flex-shrink:0; padding:0; background:#334155; color:#f8fafc; border:1px solid #475569; border-radius:8px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;">👁️</button>
+        <input id="gate-full-name" class="ltr" type="password" autocomplete="off" placeholder="••••••••••••" style="width:auto; flex:1; min-width:0; margin-top:0;">
+        <button type="button" id="btn-toggle-gate-eye" onclick="toggleGateEye()" title="نمایش / مخفی کردن گذرواژه" style="width:38px; height:36px; flex-shrink:0; padding:0; background:#334155; color:#f8fafc; border:1px solid #475569; border-radius:8px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;">👁️</button>
       </div>
-      <label data-i18n="gate_name" style="color:#fbbf24; margin-top:8px;">نام و نام خانوادگی:</label>
-      <input id="gate-full-name" type="text" placeholder="" style="margin-top:4px;">
       <div id="gate-status-box" style="display:none; margin-top:9px; padding:8px 10px; border-radius:8px; background:#1e293b; border:1px solid #475569; font-size:11.5px; line-height:1.75;"></div>
     </div>
     <div style="display:flex; justify-content:center; margin-top:12px;">
       <button type="button" id="btn-gate-check" data-i18n="gate_btn" onclick="submitOrCheckAccess()" style="padding:9px 22px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">🔍 بررسی مجوز / ثبت درخواست</button>
+    </div>
+    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #334155; display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; font-size:11px;">
+      <span data-i18n="support_lbl" style="color:#94a3b8;">ارتباط با پشتیبانی:</span>
+      <a href="https://t.me" target="_blank" rel="noopener noreferrer" style="color:#38bdf8; text-decoration:none; font-weight:bold;">📨 @AKTari_Quant_Support_bot</a>
+      <span style="color:#475569;">|</span>
+      <a href="mailto:aktari.quantlab@gmail.com" style="color:#fbbf24; text-decoration:none; font-weight:bold;">✉️ aktari.quantlab@gmail.com</a>
     </div>
   </div>
 </div>
@@ -308,74 +314,19 @@
 
       <div id="help-panel" class="help-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #334155; padding-bottom:6px;">
-          <b style="color:#fbbf24; font-size:13px;">📘 راهنمای جامع استراتژی ۵ بازار، زمان‌بندی آپدیت‌ها و قوانین امنیتی</b>
+          <b style="color:#fbbf24; font-size:13px;">📘 راهنمای کاربری سامانه هوشمند ۵ بازاری و قوانین امنیتی</b>
           <button type="button" onclick="toggleHelp()" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">بستن</button>
         </div>
-
-        <div style="margin-bottom:8px;">
-          <b>۱. زمان‌بندی خودکار آپدیت‌ها در سرور ابری (Cloudflare Workers 24/7):</b><br>
-          • <b>هر ۳ دقیقه:</b> به‌روزرسانی قیمت‌های لحظه‌ای، بررسی حد ضرر/حد سود، سیو سود پله‌ای ۵۰٪، تریلینگ استاپ، اسکنر اخبار اختصاصی هر بازار، شاخص ترس (VIX) و محاسبه پویا <b>کف هزینه تولید نفت</b>.<br>
-          • <b>هر ۵ معامله جدید و اول هر ماه میلادی:</b> پایش افزایشی و مستقل نرخ برد استراتژی ۵ بازاری با تکیه بر آمار پایه مرجع ۲۰۲۰ تا کنون (<b>۱۶۱ معامله پایه با نرخ برد ۷۰.۲٪</b>) و ارسال گزارش در داشبورد و تلگرام.<br>
-          • <b>هر ۶ ساعت:</b> پایش خودکار قوانین صرافی‌ها، لیست کشورهای تحریمی و محدودیت‌های واریز/برداشت بدون KYC.
-        </div>
-
-        <div style="margin-bottom:8px; overflow-x:auto;">
-          <b>۲. جدول استاندارد استراتژی ۵ بازار (تایم‌فریم‌ها، اهرم‌ها و قوانین ورود):</b>
-          <table style="width:100%; border-collapse:collapse; font-size:11px; margin-top:4px; background:#1e293b;">
-            <thead>
-              <tr style="background:#0284c7; color:white;">
-                <th>پارامتر</th>
-                <th>₿ BTC</th>
-                <th>🪙 GOLD</th>
-                <th>🛢️ OIL</th>
-                <th>📈 S&amp;P 500</th>
-                <th>💱 USD/JPY</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><b>تایم‌فریم استاندارد</b></td>
-                <td style="color:#4ade80;"><b>4h</b> (سبز)</td>
-                <td style="color:#4ade80;"><b>1d</b> (سبز)</td>
-                <td style="color:#4ade80;"><b>1d</b> (سبز)</td>
-                <td style="color:#4ade80;"><b>1d</b> (سبز)</td>
-                <td style="color:#4ade80;"><b>1d</b> (سبز)</td>
-              </tr>
-              <tr>
-                <td><b>اهرم اتوماتیک</b></td>
-                <td style="color:#4ade80;">2x تا 4x</td>
-                <td style="color:#4ade80;">4x / 3x</td>
-                <td style="color:#4ade80;">3x (کف ۶۴$)</td>
-                <td style="color:#4ade80;">4x / 3x</td>
-                <td style="color:#4ade80;">5x</td>
-              </tr>
-              <tr>
-                <td><b>جهت مجاز</b></td>
-                <td>فقط LONG</td>
-                <td>LONG / SHORT</td>
-                <td>LONG / SHORT</td>
-                <td>LONG / SHORT</td>
-                <td>فقط LONG</td>
-              </tr>
-              <tr>
-                <td><b>حجم معامله</b></td>
-                <td colspan="5" style="color:#4ade80;">پویا <b>8% تا 44%</b> سرمایه فعال با قفل ریسک حداکثر <b>4.2%</b> در هر معامله</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
         <ul style="margin:0; padding-right:18px; line-height:1.85;">
-          <li><b>۳. انتخاب صرافی و امنیت IP:</b> صرافی <b>BingX</b> تنها صرافی است که هر ۵ بازار را (هم با پول واقعی USDT و هم پول مجازی VST) پشتیبانی می‌کند، اما به IP <b>ایران، آمریکا، کانادا، چین و هنگ‌کنگ</b> حساس است و باید با VPN با IP ثابت کشورهای مجاز (مثل آلمان یا هلند) متصل شوید.</li>
-          <li><b>۴. صندوق امن مجازی داخل صرافی (Vault):</b> سهم ۱۰٪ سود معاملات برنده بدون هیچ‌گونه انتقال وجه خارجی، در حسابداری ربات قفل می‌شود تا در معاملات بعدی وارد ریسک نشود.</li>
-          <li><b>۵. بیدارسازی فوری گوشی در خواب عمیق (Web Push بدون فیلترشکن):</b> برای دریافت زنگ و اعلان لحظه‌ای هنگام قفل بودن صفحه گوشی، وارد <b>«⚙️ تنظیمات و وضعیت سیستم»</b> شوید و دکمه <b>«🔔 تست بیدارسازی گوشی (۱۰ ثانیه)»</b> را بزنید؛ سپس بلافاصله صفحه گوشی را قفل کنید تا پس از ۱۰ ثانیه پیام بیدارسازی واقعی از سرور ابری گوگل به گوشی ارسال شود.</li>
-          <li><b>۶. کلید دوحالته «🟢 حالت ترید (همگام)» و «🧭 حالت کاوش و تحلیل»:</b> در <b>حالت ترید (همگام)</b>، هر تغییری در تنظیمات بلافاصله ذخیره شده و روی سیگنال‌ها، پیشنهادها و سایر دستگاه‌های شما (گوشی/کامپیوتر) اعمال می‌شود. اما با انتخاب <b>«🧭 حالت کاوش و تحلیل»</b>، همگام‌سازی با دیتابیس و سایر دستگاه‌ها موقتاً متوقف می‌شود تا بتوانید بدون هیچ اثری بر معاملات زنده یا صفحات باز دیگر، آزادانه بازارها، تایم‌فریم‌ها، نمودارها، اخبار و وابستگی پارامترها را بررسی و آزمایش کنید؛ به محض بازگشت به <b>«🟢 حالت ترید (همگام)»</b>، تمام پارامترها خودکار به آخرین تنظیمات اصلی ترید برمی‌گردند.</li>
-          <li><b>۷. قوانین جهت معامله (`LONG / SHORT`) و بهینه‌سازی خودکار (SL / TP):</b> در سبد هوشمند ۵ بازاری، جهت‌های زیان‌ده تاریخی (فروش بیت‌کوین و دلار/ین) برای امنیت سرمایه مسدود هستند؛ اما در <b>حالت دستی و آزمایشگاه بک‌تست</b> هر دو جهت <b>خرید (LONG)</b> و <b>فروش (SHORT)</b> برای تمام ۵ بازار باز هستند و جهت‌های پرریسک تاریخی با نشانگر <b>⚠️</b> مشخص می‌شوند. همچنین تا زمانی که نتیجه یک پوزیشن مشخص نشود، پیشنهاد تکراری جدید صادر نمی‌گردد و سامانه بهینه‌سازی خودکار حد ضرر (سربه‌سر/تریلینگ) و حد سود را به‌طور مداوم اجرا می‌کند.</li>
-          <li><b>۸. بازگشت خودکار پارامترها به حالت استاندارد و بهینه:</b> برای بازنشانی سریع و بازگشت تمامی پارامترهای تحلیلی (تایم‌فریم، EMA، RSI، ضریب ATR و اهرم) به مقادیر استاندارد و بهینه هر بازار، کافی است از منوی <b>«انتخاب بازار و حالت ترید»</b> یک بار بازار را تغییر دهید و مجدداً به بازار دلخواه خود برگردید تا تمام تنظیمات به‌صورت خودکار به نقطه بهینه بازگردند.</li>
-          <li><b>۹. راهنمای رنگ‌بندی کادرها و بازه علمی تغییر پارامترها در حالت دستی:</b>
-            <br>• <span style="color:#4ade80; font-weight:bold;">🟢 کادر سبز (ناحیه بهینه آماری ۲۰۲۰–۲۰۲۶):</span> نشان‌دهنده دقیق‌ترین اعداد تاییدشده است؛ شامل <b>EMA</b> تا <code>±۱۰٪</code> نقطه بهینه، <b>RSI</b> تا <code>±۱ واحد</code> نقطه بهینه، <b>ضریب ATR</b> تا <code>±۱۲٪</code> مقدار بهینه، <b>اهرم</b> کمتر یا مساوی اهرم استاندارد بازار، و <b>حجم معامله</b> تا حداکثر <code>۴۴٪</code> سرمایه.
-            <br>• <span style="color:#fb923c; font-weight:bold;">🟠 کادر نارنجی (انحراف متوسط / احتیاط نسبی):</span> تغییر <b>EMA</b> بین <code>۱۰٪ تا ۳۵٪</code>، <b>RSI</b> بین <code>۲ تا ۳ واحد</code>، <b>ATR</b> بین <code>۱۲٪ تا ۳۵٪</code> یا تایم‌فریم‌های مرزی.
-            <br>• <span style="color:#f87171; font-weight:bold;">🔴 کادر قرمز (ناحیه پرریسک با قفل محافظتی):</span> تغییر <b>EMA</b> و <b>ATR</b> بین <code>۳۵٪ تا ۵۵٪</code> و <b>RSI</b> بین <code>۴ تا ۶ واحد</code>؛ برای جلوگیری از ضررهای سنگین، سامانه اجازه ورود اعداد فراتر از <code>±۵۵٪</code> (و <code>±۶ واحد</code> در RSI) را نمی‌دهد و مقدار را در مرز ایمن نگه می‌دارد.
+          <li><b>۱. پایش پیوسته ۲۴/۷:</b> سامانه به‌صورت شبانه‌روزی قیمت‌های لحظه‌ای ۵ بازار، شاخص ترس، اخبار مهم و مدیریت خودکار حد سود و حد ضرر پوزیشن‌های باز را پایش می‌کند.</li>
+          <li><b>۲. انتخاب صرافی و امنیت IP:</b> برای معامله در هر ۵ بازار از حساب پشتیبانی‌شده با VPN دارای IP ثابت کشورهای مجاز استفاده کنید و هنگام ساخت کلید API در صرافی، دسترسی برداشت وجه (Withdraw) را غیرفعال نگه دارید.</li>
+          <li><b>۳. صندوق ذخیره سود (Vault):</b> درصد انتخابی شما از سود معاملات برنده در حسابداری ربات قفل می‌شود تا از ریسک معاملات بعدی محفوظ بماند.</li>
+          <li><b>۴. اعلان و بیدارسازی گوشی:</b> برای تست دریافت هشدار هنگام قفل بودن صفحه گوشی، وارد <b>«⚙️ تنظیمات و وضعیت سیستم»</b> شوید و دکمه <b>«🔔 تست بیدارسازی گوشی (۱۰ ثانیه)»</b> را بزنید.</li>
+          <li><b>۵. کلید «🟢 حالت ترید» و «🧭 حالت کاوش»:</b> در <b>حالت ترید</b> تغییرات ذخیره و همگام‌سازی می‌شوند؛ در <b>حالت کاوش</b> می‌توانید بدون تاثیر بر معاملات زنده، بازارها و نمودارها را بررسی کنید.</li>
+          <li><b>۶. راهنمای رنگ‌بندی پارامترها:</b>
+            <span style="color:#4ade80; font-weight:bold;">🟢 سبز:</span> ناحیه استاندارد و بهینه |
+            <span style="color:#fb923c; font-weight:bold;">🟠 نارنجی:</span> انحراف متوسط |
+            <span style="color:#f87171; font-weight:bold;">🔴 قرمز:</span> ناحیه پرریسک دارای قفل محافظتی سرمایه.
           </li>
         </ul>
       </div>
@@ -496,7 +447,7 @@
         <div>
           <label data-i18n="lbl_alloc_mode">نحوه ورود سرمایه در هر معامله</label>
           <select id="alloc_mode" onchange="onAllocModeChange()">
-            <option data-i18n="opt_alloc_smart" value="smart_8_38" selected>درصدی هوشمند استراتژی (8% تا 44% با قفل ریسک 4.2%)</option>
+            <option data-i18n="opt_alloc_smart" value="smart_8_38" selected>تخصیص هوشمند و پویای استراتژی</option>
             <option data-i18n="opt_alloc_pct" value="percent">درصدی از کل موجودی فعال (%)</option>
             <option data-i18n="opt_alloc_fix" value="fixed">مبلغ ثابت دلاری ($)</option>
             <option data-i18n="opt_alloc_all" value="all">کل موجودی صرافی (All-In)</option>
@@ -891,12 +842,16 @@
 <div id="about-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) toggleAboutModal(false)">
   <div class="modal-box" style="border-color:#38bdf8;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:10px;">
-      <h3 style="margin:0; color:#38bdf8; font-size:15px;">👨‍💻 درباره طراح و معماری سامانه هوشمند ترید</h3>
+      <h3 style="margin:0; color:#38bdf8; font-size:15px;">👨‍💻 درباره تیم توسعه و معماری سامانه SmartTrade 5M</h3>
       <button type="button" onclick="toggleAboutModal(false)" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:3px 9px; cursor:pointer; font-weight:bold;">بستن</button>
     </div>
     <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:14px; font-size:12.5px; line-height:2; color:#e2e8f0; text-align:justify;">
-      <p style="margin-top:0;">این پلتفرم پایش، تحلیل و مدیریت خودکار معاملات در ۵ بازار کلیدی جهان (ارزهای دیجیتال، طلا، نفت خام، شاخص بورس آمریکا و جفت‌ارز دلار/ین) با ایده، طراحی ساختار و معماری الگوریتمی <b style="color:#fbbf24;">مهندس عباس کریمی طاری</b> و با بهره‌گیری از توان پردازش و توسعه <b style="color:#38bdf8;">هوش مصنوعی</b> پیاده‌سازی شده است.</p>
-      <p style="margin-bottom:0; color:#94a3b8; font-size:11.5px;">هدف اصلی این سامانه، ترکیب استراتژی‌های تاییدشده چندبازاری با سپر هوشمند اخبار و شاخص ترس (VIX)، مدیریت پویا و ضد-شوک سرمایه (۸٪ تا ۴۴٪) و حفاظت از سودهای کسب‌شده در قالب صندوق امن (Vault) برای دستیابی به پایداری بلندمدت است.</p>
+      <p style="margin-top:0;">این پلتفرم پایش، تحلیل و مدیریت خودکار معاملات در ۵ بازار کلیدی جهان (ارزهای دیجیتال، طلا، نفت خام، شاخص بورس آمریکا و جفت‌ارز دلار/ین) توسط آزمایشگاه معاملات الگوریتمی <b style="color:#fbbf24;">AKTari Quant Lab</b> و با بهره‌گیری از توان پردازش و توسعه <b style="color:#38bdf8;">هوش مصنوعی</b> طراحی و پیاده‌سازی شده است.</p>
+      <p style="margin-bottom:10px; color:#94a3b8; font-size:11.5px;">هدف اصلی این سامانه، ترکیب استراتژی‌های تاییدشده چندبازاری با سپر هوشمند اخبار و شاخص ترس (VIX)، مدیریت پویا و ضد-شوک سرمایه و حفاظت از سودهای کسب‌شده در قالب صندوق امن (Vault) برای دستیابی به پایداری بلندمدت است.</p>
+      <div style="padding-top:10px; border-top:1px dashed #334155; display:flex; justify-content:space-around; align-items:center; flex-wrap:wrap; gap:8px; font-size:11.5px;">
+        <a href="https://t.me" target="_blank" rel="noopener noreferrer" style="color:#38bdf8; text-decoration:none; font-weight:bold;">📨 پشتیبانی تلگرام: @AKTari_Quant_Support_bot</a>
+        <a href="mailto:aktari.quantlab@gmail.com" style="color:#fbbf24; text-decoration:none; font-weight:bold;">✉️ ایمیل: aktari.quantlab@gmail.com</a>
+      </div>
     </div>
   </div>
 </div>
@@ -1046,8 +1001,8 @@
     document.getElementById("main-app").style.display = "none";
     if (GATE_USER_ID) {
       document.getElementById("gate-user-id").value = GATE_USER_ID;
-      document.getElementById("gate-user-id").type = "password";
       document.getElementById("gate-full-name").value = GATE_FULL_NAME;
+      document.getElementById("gate-full-name").type = "password";
       await verifyAccessFromMaster(GATE_USER_ID, GATE_FULL_NAME, false, false);
     }
   }
@@ -1068,13 +1023,20 @@
       const sep = MASTER_GSHEET_URL.includes("?") ? "&" : "?";
       const ctrlGate = new AbortController();
       const tidGate = setTimeout(() => ctrlGate.abort(), 12000);
-      const r = await fetch(MASTER_GSHEET_URL + sep + "action=check_access&user_id=" + encodeURIComponent(uid) + "&_t=" + Date.now(), {
+      const r = await fetch(MASTER_GSHEET_URL + sep + "action=check_access&user_id=" + encodeURIComponent(uid) + "&passcode=" + encodeURIComponent(fullName || "") + "&_t=" + Date.now(), {
         redirect: "follow",
         signal: ctrlGate.signal
       });
       clearTimeout(tidGate);
       const j = await r.json();
       if (j && j.found) {
+        if (j.wrong_pass) {
+          localStorage.removeItem("GATE_VERIFIED_OK");
+          document.getElementById("main-app").style.display = "none";
+          document.getElementById("access-gate-modal").style.display = "flex";
+          setGateStatusMsg(getCurrentUiLang() === "en" ? "⛔ <b>Incorrect Password!</b> Please enter the valid Password for this User ID." : "⛔ <b>گذرواژه اشتباه است!</b> لطفاً گذرواژه صحیح مربوط به این شناسه کاربری را وارد کنید.", "#ef4444");
+          return;
+        }
         const st = String(j.status || "PENDING").toUpperCase();
         if (st === "ACTIVE") {
           GATE_USER_ID = uid;
@@ -1151,7 +1113,7 @@
   }
 
   function toggleGateEye() {
-    const el = document.getElementById("gate-user-id");
+    const el = document.getElementById("gate-full-name");
     const btn = document.getElementById("btn-toggle-gate-eye");
     if (!el) return;
     if (el.type === "password") {
@@ -1166,8 +1128,8 @@
   async function submitOrCheckAccess() {
     const uid = document.getElementById("gate-user-id").value.trim();
     const fullName = document.getElementById("gate-full-name").value.trim();
-    if (!uid) {
-      alert("⚠️ لطفاً شناسه کاربری خود را وارد کنید.");
+    if (!uid || !fullName) {
+      alert(getCurrentUiLang() === "en" ? "⚠️ Please enter both User ID and Password." : "⚠️ لطفاً هر دو فیلد شناسه کاربری و گذرواژه را وارد کنید.");
       return;
     }
     await verifyAccessFromMaster(uid, fullName, true, false);
@@ -2499,8 +2461,8 @@
       const isAutoMode = (autoEl.value === "true");
       const isEnBt = getCurrentUiLang() === "en";
       const historyNote = isEnBt
-        ? "<br><span style='color:#cbd5e1;'>🕒 <b>Calculation Basis:</b> Simulated over <b><span id='bt-candle-count-lbl'>500</span> historical candles</b> with full exchange fees, 50% partial profit-taking, auto SL/TP optimization, and duplicate signal prevention until active position closes. In manual mode both <b>LONG & SHORT</b> are active (historically risky directions marked with <b>⚠️</b>).</span>"
-        : "<br><span style='color:#cbd5e1;'>🕒 <b>مبنای محاسبه:</b> شبیه‌سازی روی <b><span id='bt-candle-count-lbl'>500</span> کندل گذشته</b> با کسر کامل کارمزد، سیو سود پله‌ای، بهینه‌سازی خودکار حد سود/ضرر و جلوگیری از پیشنهاد تکراری تا زمان بسته شدن موقعیت فعلی انجام می‌شود. در حالت دستی هر دو جهت <b>LONG و SHORT</b> فعال است و جهت‌های پرریسک تاریخی با <b>⚠️</b> نمایش داده می‌شوند.</span>";
+        ? "<br><span style='color:#cbd5e1;'>🕒 <b>Calculation Basis:</b> Historical market simulation (<span id='bt-candle-count-lbl'>500</span> bars) including exchange fees and dynamic risk management. In manual mode both <b>LONG & SHORT</b> are active (historically risky directions marked with <b>⚠️</b>).</span>"
+        : "<br><span style='color:#cbd5e1;'>🕒 <b>مبنای محاسبه:</b> شبیه‌سازی تاریخی بازار (<span id='bt-candle-count-lbl'>500</span> کندل) با احتساب کارمزد صرافی و مدیریت ریسک پویا انجام می‌شود. در حالت دستی هر دو جهت <b>LONG و SHORT</b> فعال است و جهت‌های پرریسک تاریخی با <b>⚠️</b> نمایش داده می‌شوند.</span>";
       if (isMulti) {
         btDescEl.innerHTML = (isEnBt
           ? "You are using the <b style='color:#4ade80;'>Smart 5-Market Portfolio</b>; simulating all 5 markets on their standard timeframes (BTC: 4h | Gold, Oil, S&P 500, USD/JPY: 1d)."
@@ -5320,14 +5282,19 @@
       btnRisky.style.color = btIncludeRiskyDirections ? "#4ade80" : "#fca5a5";
     }
 
+    const isEnBtMsg = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     if (!USER_GSHEET_URL) {
       resBox.style.display = "block";
-      resBox.innerHTML = "⚠️ ابتدا آدرس دیتابیس اختصاصی (پل گوگل) را متصل کنید.";
+      resBox.innerHTML = isEnBtMsg
+        ? "⚠️ Please connect your dedicated Google Sheet database first."
+        : "⚠️ ابتدا آدرس دیتابیس اختصاصی (پل گوگل) را متصل کنید.";
       return;
     }
 
     resBox.style.display = "block";
-    resBox.innerHTML = "⏳ در حال آماده‌سازی و دریافت کندل‌های واقعی...";
+    resBox.innerHTML = isEnBtMsg
+      ? "⏳ Fetching 500 live historical candles & running server backtest..."
+      : "⏳ در حال آماده‌سازی و دریافت ۵۰۰ کندل واقعی و اجرای بک‌تست...";
 
     const btInitInp = document.getElementById("bt_init_capital");
     const initCapBt = Math.max(100, parseFloat(btInitInp ? btInitInp.value : 100) || 100);
@@ -5395,8 +5362,13 @@
     renderBacktestTableFromCache();
     } catch (btErr) {
       if (resBox) {
+        const isEnCatch = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
         resBox.style.display = "block";
-        resBox.innerHTML = "<div style='color:#f87171; text-align:center; padding:8px;'>⚠️ خطا در اجرای بک‌تست: " + (btErr && btErr.message ? btErr.message : "لطفاً دوباره تلاش کنید") + "</div>";
+        resBox.innerHTML = "<div style='color:#f87171; text-align:center; padding:8px;'>" +
+          (isEnCatch
+            ? ("⚠️ Backtest Error: " + (btErr && btErr.message ? btErr.message : "Please try again"))
+            : ("⚠️ خطا در اجرای بک‌تست: " + (btErr && btErr.message ? btErr.message : "لطفاً دوباره تلاش کنید"))) +
+          "</div>";
       }
     }
   }
@@ -5525,16 +5497,20 @@
       groupedRowsMap[item.gIdx].push(rowHtml);
     });
 
+    const isEnGrp = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     (cache.groups || new Array()).forEach((grp, gIdx) => {
       const grpList = groupedRowsMap[gIdx] || new Array();
       const grpRowsHtml = grpList.slice().reverse().map((rowBody, rIdx) => "<tr>" + rowBody.replace("__ROW_NUM__", String(rIdx + 1))).join("");
       if (cache.isMulti5) {
-        allGroupsHtml += "<tr><td colspan='12' style='background:#1e293b; color:#38bdf8; font-weight:bold; text-align:right; padding:7px 10px; border-top:2px solid #38bdf8;'>📂 " + grp.title + " — تعداد معاملات نمایش‌داده‌شده: " + grpList.length + "</td></tr>";
+        const grpHdrTxt = isEnGrp
+          ? ("📂 " + grp.title + " — Displayed Trades: " + grpList.length)
+          : ("📂 " + grp.title + " — تعداد معاملات نمایش‌داده‌شده: " + grpList.length);
+        allGroupsHtml += "<tr><td colspan='12' style='background:#1e293b; color:#38bdf8; font-weight:bold; text-align:start; padding:7px 10px; border-top:2px solid #38bdf8;'>" + grpHdrTxt + "</td></tr>";
       }
       if (grpRowsHtml) {
         allGroupsHtml += grpRowsHtml;
       } else {
-        allGroupsHtml += "<tr><td colspan='12' style='color:#94a3b8; padding:10px;'>در این بازه معامله‌ای برای نمایش وجود ندارد.</td></tr>";
+        allGroupsHtml += "<tr><td colspan='12' style='color:#94a3b8; padding:10px;'>" + (isEnGrp ? "No trades found in this period." : "در این بازه معامله‌ای برای نمایش وجود ندارد.") + "</td></tr>";
       }
     });
 

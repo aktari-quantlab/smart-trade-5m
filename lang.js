@@ -10,10 +10,11 @@ const LANG_DB = {
     app_title: "دستیار هوشمند ۵ بازاری",
     lang_label: "زبان برنامه:",
     gate_title: "🔐 احراز هویت و کنترل مجوز دسترسی",
-    gate_desc: "دسترسی به این سامانه نیازمند تایید و صدور مجوز از سوی مدیر است. لطفاً شناسه کاربری و نام خود را وارد نمایید:",
+    gate_desc: "دسترسی به این سامانه نیازمند تایید و صدور مجوز از سوی مدیر است. لطفاً شناسه کاربری و گذرواژه خود را وارد نمایید:",
     gate_uid: "شناسه کاربری:",
-    gate_name: "نام و نام خانوادگی:",
+    gate_name: "گذرواژه:",
     gate_btn: "🔍 بررسی مجوز / ثبت درخواست",
+    support_lbl: "ارتباط با پشتیبانی:",
     terms_title: "⚠️ هشدار مهم ریسک و قوانین استفاده از دستیار هوشمند ۵ بازاری",
     terms_intro: "لطفاً پیش از ورود به برنامه، موارد زیر را به دقت مطالعه و تایید نمایید:",
     terms_1: "ریسک بالای معاملات اهرمی: معاملات فیوچرز دارای ریسک بالای از دست رفتن سرمایه هستند و عملکرد گذشته تضمینی برای سود آینده نیست.",
@@ -109,7 +110,7 @@ const LANG_DB = {
     lbl_atr_fmt: "ضریب حد ضرر ATR (بهینه: {opt})",
     test_badge: "🚨 هشدار: این قسمت برای تست است",
     lbl_alloc_mode: "نحوه ورود سرمایه در هر معامله",
-    opt_alloc_smart: "درصدی هوشمند استراتژی (8% تا 44% با قفل ریسک 4.2%)",
+    opt_alloc_smart: "تخصیص هوشمند و پویای استراتژی",
     opt_alloc_pct: "درصدی از کل موجودی فعال (%)",
     opt_alloc_fix: "مبلغ ثابت دلاری ($)",
     opt_alloc_all: "کل موجودی صرافی (All-In)",
@@ -233,10 +234,11 @@ const LANG_DB = {
     app_title: "SmartTrade 5M | AI Trading Assistant",
     lang_label: "Language:",
     gate_title: "🔐 Authentication & Access Control",
-    gate_desc: "Access to this platform requires administrator approval. Please enter your User ID and Full Name:",
+    gate_desc: "Access to this platform requires administrator approval. Please enter your User ID and Password:",
     gate_uid: "User ID:",
-    gate_name: "Full Name:",
+    gate_name: "Password:",
     gate_btn: "🔍 Verify Access / Request License",
+    support_lbl: "Support Contact:",
     terms_title: "⚠️ Risk Disclosure & Terms of Use",
     terms_intro: "Please read and accept the following terms before entering the platform:",
     terms_1: "High Leverage Risk: Futures trading carries high risk of capital loss; past performance does not guarantee future results.",
@@ -332,7 +334,7 @@ const LANG_DB = {
     lbl_atr_fmt: "ATR Stop-Loss Mult (Optimal: {opt})",
     test_badge: "🚨 Warning: Test Mode Active",
     lbl_alloc_mode: "Position Sizing Method",
-    opt_alloc_smart: "Smart Strategy Sizing (8%–44%, 4.2% Risk Cap)",
+    opt_alloc_smart: "Smart Dynamic Strategy Sizing",
     opt_alloc_pct: "Percentage of Active Balance (%)",
     opt_alloc_fix: "Fixed Dollar Amount ($)",
     opt_alloc_all: "Full Exchange Balance (All-In)",
@@ -637,10 +639,13 @@ function localizeModalAndHelpPanels(code) {
     const h3 = abModal.querySelector("h3");
     const clsB = abModal.querySelector("button");
     const ps = abModal.querySelectorAll("p");
-    if (h3) h3.textContent = "👨‍💻 About Architect & Smart Trading System";
+    const links = abModal.querySelectorAll("a");
+    if (h3) h3.textContent = "👨‍💻 About AKTari Quant Lab & SmartTrade 5M";
     if (clsB) clsB.textContent = "Close";
-    if (ps[0]) ps[0].innerHTML = "This multi-market monitoring, analysis, and automated execution platform covering 5 major global asset classes (Crypto, Gold, Crude Oil, S&P 500, and USD/JPY) was architected and designed by <b style='color:#fbbf24;'>Eng. Abbas Karimi Tari</b> and engineered with <b style='color:#38bdf8;'>Artificial Intelligence</b>.";
-    if (ps[1]) ps[1].textContent = "Its core mission is combining statistically validated multi-market strategies with an AI News & VIX Fear Shield, dynamic anti-shock position sizing (8%–44%), and Safe Vault profit protection for long-term sustainability.";
+    if (ps[0]) ps[0].innerHTML = "This multi-market monitoring, analysis, and automated execution platform covering 5 major global asset classes (Crypto, Gold, Crude Oil, S&P 500, and USD/JPY) was architected and engineered by <b style='color:#fbbf24;'>AKTari Quant Lab</b> powered by <b style='color:#38bdf8;'>Artificial Intelligence</b>.";
+    if (ps[1]) ps[1].textContent = "Its core mission is combining statistically validated multi-market strategies with an AI News & VIX Fear Shield, dynamic anti-shock position sizing, and Safe Vault profit protection for long-term sustainability.";
+    if (links[0]) links[0].textContent = "📨 Telegram Support: @AKTari_Quant_Support_bot";
+    if (links[1]) links[1].textContent = "✉️ Email: aktari.quantlab@gmail.com";
   }
 
   if (tgPanel && tgPanel.dataset.enReady !== "1") {
