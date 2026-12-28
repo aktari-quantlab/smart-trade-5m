@@ -1,8 +1,8 @@
 {
   "id": "/smart-trade-5m/v5",
-  "name": "5-Market AI Trading Assistant | دستیار هوشمند ۵ بازاری",
-  "short_name": "SmartTrade5M",
-  "description": "Smart 5-Market AI Trading Assistant (Crypto, Gold, Oil, S&P500, USD/JPY)",
+  "name": "SmartTrade 5M | دستیار هوشمند ۵ بازاری",
+  "short_name": "Trade5M AI",
+  "description": "SmartTrade 5M - AI Trading Assistant (Crypto, Gold, Oil, S&P500, USD/JPY)",
   "start_url": "/smart-trade-5m/index.html",
   "scope": "/smart-trade-5m/",
   "display": "standalone",
