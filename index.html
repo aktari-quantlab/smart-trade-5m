@@ -6286,7 +6286,6 @@
         const cacheNames = await caches.keys();
         await Promise.all(cacheNames.filter(n => n !== "t5-pwa-shell-v5").map(name => caches.delete(name)));
       }
-      }
       if ("serviceWorker" in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations();
         for (const r of regs) {

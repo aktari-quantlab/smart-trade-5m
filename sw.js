@@ -54,7 +54,7 @@ self.addEventListener("push", (event) => {
       body: data.body || "",
       icon: "/smart-trade-5m/icon-192.png",
       badge: "/smart-trade-5m/icon-192.png",
-      vibrate:,
+      vibrate: new Array(600, 200, 600, 200, 900),
       requireInteraction: true,
       tag: "t5-push-" + Date.now(),
       renotify: true
@@ -81,7 +81,7 @@ self.addEventListener("message", (event) => {
       self.registration.showNotification("🚨 5-Market Assistant Wake Test", {
         body: "✅ Your phone woke up from deep sleep successfully!",
         icon: "/smart-trade-5m/icon-192.png",
-        vibrate:,
+        vibrate: new Array(600, 200, 600, 200, 900),
         requireInteraction: true,
         tag: "t5-wake-test-" + Date.now()
       });
