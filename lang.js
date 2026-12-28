@@ -102,12 +102,12 @@ const LANG_DB = {
     opt_sp500: "📈 شاخص بورس آمریکا (S&P 500)",
     opt_usdjpy: "💱 دلار / ین ژاپن (USD/JPY)",
     lbl_tf: "تایم‌فریم تحلیل",
-    lbl_lev_single_fmt: "اهرم تک‌بازار (بهینه: {opt}x | سقف: {max}x)",
+    lbl_lev_single_fmt: "اهرم تک‌بازار",
     lbl_lev_auto_fmt: "اهرم خودکار ({mkt})",
-    lbl_lev_locked5: "اهرم تک‌بازار (قفل در سبد ۵ بازاری)",
-    lbl_ema_fmt: "دوره EMA (بهینه: {opt})",
-    lbl_rsi_fmt: "دوره RSI (بهینه: {opt})",
-    lbl_atr_fmt: "ضریب حد ضرر ATR (بهینه: {opt})",
+    lbl_lev_locked5: "اهرم تک‌بازار",
+    lbl_ema_fmt: "دوره EMA",
+    lbl_rsi_fmt: "دوره RSI",
+    lbl_atr_fmt: "ضریب حد ضرر ATR",
     test_badge: "🚨 هشدار: این قسمت برای تست است",
     lbl_alloc_mode: "نحوه ورود سرمایه در هر معامله",
     opt_alloc_smart: "تخصیص هوشمند و پویای استراتژی",
@@ -115,12 +115,12 @@ const LANG_DB = {
     opt_alloc_fix: "مبلغ ثابت دلاری ($)",
     opt_alloc_all: "کل موجودی صرافی (All-In)",
     lbl_alloc_pct: "مقدار درصد سرمایه (%)",
-    lbl_alloc_fix: "مبلغ ثابت هر معامله ($) — حدود ۲۰٪ سرمایه پایه",
-    lbl_vault_mode: "صندوق ذخیره سود (داخل صرافی)",
+    lbl_alloc_fix: "مبلغ ثابت هر معامله ($)",
+    lbl_vault_mode: "صندوق ذخیره سود",
     opt_vault_on: "فعال (قفل حسابداری سود)",
     opt_vault_off: "غیرفعال (مرکب)",
     lbl_base_cap: "سرمایه پایه صندوق ($)",
-    lbl_vault_pct: "درصد سود به صندوق (۰ تا ۱۰۰٪)",
+    lbl_vault_pct: "درصد سود به صندوق",
     lbl_auto_trade: "معامله خودکار",
     opt_auto_off: "خاموش (دستی)",
     opt_auto_on: "روشن (اجرای خودکار)",
@@ -326,12 +326,12 @@ const LANG_DB = {
     opt_sp500: "📈 US Stock Index (S&P 500)",
     opt_usdjpy: "💱 US Dollar / Yen (USD/JPY)",
     lbl_tf: "Analysis Timeframe",
-    lbl_lev_single_fmt: "Single Leverage (Optimal: {opt}x | Max: {max}x)",
+    lbl_lev_single_fmt: "Single Leverage",
     lbl_lev_auto_fmt: "Auto Leverage ({mkt})",
-    lbl_lev_locked5: "Single Leverage (Locked in 5-Market)",
-    lbl_ema_fmt: "EMA Period (Optimal: {opt})",
-    lbl_rsi_fmt: "RSI Period (Optimal: {opt})",
-    lbl_atr_fmt: "ATR Stop-Loss Mult (Optimal: {opt})",
+    lbl_lev_locked5: "Single Leverage",
+    lbl_ema_fmt: "EMA Period",
+    lbl_rsi_fmt: "RSI Period",
+    lbl_atr_fmt: "ATR Stop-Loss Mult",
     test_badge: "🚨 Warning: Test Mode Active",
     lbl_alloc_mode: "Position Sizing Method",
     opt_alloc_smart: "Smart Dynamic Strategy Sizing",
@@ -339,12 +339,12 @@ const LANG_DB = {
     opt_alloc_fix: "Fixed Dollar Amount ($)",
     opt_alloc_all: "Full Exchange Balance (All-In)",
     lbl_alloc_pct: "Capital Percentage (%)",
-    lbl_alloc_fix: "Fixed Amount per Trade ($) — ~20% Base Capital",
-    lbl_vault_mode: "Profit Safe Vault (In-Exchange)",
+    lbl_alloc_fix: "Fixed Amount per Trade ($)",
+    lbl_vault_mode: "Profit Safe Vault",
     opt_vault_on: "Active (Accounting Profit Lock)",
     opt_vault_off: "Inactive (Compound)",
     lbl_base_cap: "Vault Base Capital ($)",
-    lbl_vault_pct: "Profit Share to Vault (%)",
+    lbl_vault_pct: "Profit Share to Vault",
     lbl_auto_trade: "Auto Trading",
     opt_auto_off: "OFF (Manual)",
     opt_auto_on: "ON (Auto Execute)",
@@ -535,6 +535,12 @@ function applyUiLanguage(langCode, persistToDb) {
 
   const gateSel = document.getElementById("gate-lang-select");
   if (gateSel && gateSel.value !== code) gateSel.value = code;
+  const gateUidInp = document.getElementById("gate-user-id");
+  if (gateUidInp) {
+    gateUidInp.style.direction = (code === "en") ? "ltr" : "rtl";
+    gateUidInp.style.textAlign = (code === "en") ? "left" : "right";
+    gateUidInp.placeholder = (code === "en") ? "User ID" : "شناسه کاربری";
+  }
 
   const topLangBtn = document.getElementById("btn-ui-lang-switch");
   if (topLangBtn) {

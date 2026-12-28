@@ -181,7 +181,7 @@
     <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:11px; font-size:11.5px; line-height:1.8; color:#e2e8f0;">
       <p data-i18n="gate_desc" style="margin:0 0 8px 0;">دسترسی به این سامانه نیازمند تایید و صدور مجوز از سوی مدیر است. لطفاً شناسه کاربری و گذرواژه خود را وارد نمایید:</p>
       <label data-i18n="gate_uid" style="color:#fbbf24; margin-top:4px;">شناسه کاربری:</label>
-      <input id="gate-user-id" class="ltr" type="text" autocomplete="off" placeholder="User ID" style="margin-top:4px;">
+      <input id="gate-user-id" type="text" autocomplete="off" placeholder="شناسه کاربری" style="margin-top:4px; direction:rtl; text-align:right;">
       <label data-i18n="gate_name" style="color:#fbbf24; margin-top:8px;">گذرواژه:</label>
       <div style="display:flex; gap:6px; align-items:center; margin-top:4px;">
         <input id="gate-full-name" class="ltr" type="password" autocomplete="off" placeholder="••••••••••••" style="width:auto; flex:1; min-width:0; margin-top:0;">
@@ -439,8 +439,8 @@
 
       <div class="grid-3">
         <div><label id="lev-label">اهرم تک‌بازار</label><input id="leverage" class="ltr" type="number" value="4" min="1" max="10" oninput="onManualParamEdited('leverage')"></div>
-        <div><label id="ema-label">دوره EMA (بهینه: 100)</label><input id="ema_period" class="ltr" type="number" value="100" min="10" max="300" step="5" oninput="onManualParamEdited('ema')"></div>
-        <div><label id="rsi-label">دوره RSI (بهینه: 14)</label><input id="rsi_period" class="ltr" type="number" value="14" min="5" max="35" oninput="onManualParamEdited('rsi')"></div>
+        <div><label id="ema-label">دوره EMA</label><input id="ema_period" class="ltr" type="number" value="100" min="10" max="300" step="5" oninput="onManualParamEdited('ema')"></div>
+        <div><label id="rsi-label">دوره RSI</label><input id="rsi_period" class="ltr" type="number" value="14" min="5" max="35" oninput="onManualParamEdited('rsi')"></div>
       </div>
 
       <div class="grid-2">
@@ -461,20 +461,20 @@
 
       <div class="grid-3">
         <div>
-          <label data-i18n="lbl_vault_mode">صندوق ذخیره سود (داخل صرافی)</label>
+          <label data-i18n="lbl_vault_mode">صندوق ذخیره سود</label>
           <select id="vault_enabled" onchange="toggleVaultInputs(); onAnySettingChange();">
             <option data-i18n="opt_vault_on" value="true" selected>فعال (قفل حسابداری سود)</option>
             <option data-i18n="opt_vault_off" value="false">غیرفعال (مرکب)</option>
           </select>
         </div>
         <div><label data-i18n="lbl_base_cap">سرمایه پایه صندوق ($)</label><input id="base_capital" class="ltr" type="number" value="100" min="0" step="10" oninput="onBaseCapitalChange()"></div>
-        <div><label data-i18n="lbl_vault_pct">درصد سود به صندوق (۰ تا ۱۰۰٪)</label><input id="vault_percent" class="ltr" type="number" value="10" min="0" max="100" step="5" oninput="onAnySettingChange()"></div>
+        <div><label data-i18n="lbl_vault_pct">درصد سود به صندوق</label><input id="vault_percent" class="ltr" type="number" value="10" min="0" max="100" step="5" oninput="onAnySettingChange()"></div>
       </div>
 
       <div class="grid-2">
         <div>
           <label style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px;">
-            <span id="risk-label">ضریب حد ضرر ATR (استاندارد: 2.0)</span>
+            <span id="risk-label">ضریب حد ضرر ATR</span>
             <span id="atr-test-mode-badge" data-i18n="test_badge" style="display:none; background:#78350f; border:1px solid #f59e0b; color:#fde68a; border-radius:5px; padding:1px 6px; font-size:9.5px; font-weight:bold;">🚨 هشدار: این قسمت برای تست است</span>
           </label>
           <input id="risk" class="ltr" type="number" value="2" min="0.8" max="4.0" step="0.1" oninput="onManualParamEdited('risk')">
@@ -2335,9 +2335,9 @@
         const oldBtn = document.getElementById("btn-tf-warn-icon");
         if (oldWarn) oldWarn.style.display = "none";
         if (oldBtn) oldBtn.style.display = "none";
-        document.getElementById("ema-label").innerText = "دوره EMA (بهینه: " + std.ema + ")";
-        document.getElementById("rsi-label").innerText = "دوره RSI (بهینه: " + std.rsi + ")";
-        document.getElementById("risk-label").innerText = "ضریب حد ضرر ATR (بهینه: " + std.risk + ")";
+        document.getElementById("ema-label").innerText = L("lbl_ema_fmt");
+        document.getElementById("rsi-label").innerText = L("lbl_rsi_fmt");
+        document.getElementById("risk-label").innerText = L("lbl_atr_fmt");
         levEl.dataset.isAutoTextLev = "1";
         levEl.type = "text";
         levEl.style.direction = "rtl";
