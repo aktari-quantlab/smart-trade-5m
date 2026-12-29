@@ -4873,35 +4873,6 @@
     }
     launchGoogleOAuthProvisionFlow();
   }
-    if (!window.google || !google.accounts || !google.accounts.oauth2) {
-      alert("⚠️ خطا در بارگذاری سرویس گوگل؛ لطفاً اتصال اینترنت/VPN را بررسی کرده و دوباره تلاش کنید.");
-      return;
-    }
-    const scopes = [
-      ["https://", "www.googleapis.", "com/auth/drive.file"].join(""),
-      ["https://", "www.googleapis.", "com/auth/script.projects"].join(""),
-      ["https://", "www.googleapis.", "com/auth/script.deployments"].join("")
-    ].join(" ");
-
-    const tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: GOOGLE_OAUTH_CLIENT_ID,
-      scope: scopes,
-      error_callback: (errObj) => {
-        const msgG = getCurrentUiLang() === "en"
-          ? ("🔴 Google OAuth Error (" + (errObj?.type || "403") + "): Ensure your Google Cloud Console app is set to In Production (or add your email to Test Users), then click Advanced -> Continue on the Google consent screen.")
-          : ("🔴 خطای دسترسی گوگل (" + (errObj?.type || "403") + "): مطمئن شوید وضعیت اپ در Google Cloud Console روی In Production است (یا ایمیل کاربر در Test Users ثبت شده) و در صفحه گوگل روی Advanced -> Continue کلیک کنید.");
-        setAutoProvStatus(msgG, "#ef4444");
-      },
-      callback: async (tokenResp) => {
-        if (!tokenResp || !tokenResp.access_token) {
-          setAutoProvStatus("🔴 تایید حساب گوگل انجام نشد یا پنجره بسته شد.", "#ef4444");
-          return;
-        }
-        await runGoogleAutoProvisionPipeline(tokenResp.access_token);
-      }
-    });
-    tokenClient.requestAccessToken({ prompt: "consent" });
-  }
 
   async function runGoogleAutoProvisionPipeline(accessToken) {
     const btn = document.getElementById("btn-auto-provision-google");
