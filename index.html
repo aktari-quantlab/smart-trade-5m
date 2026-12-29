@@ -1924,15 +1924,30 @@
     }
     const k = document.getElementById("api_key").value.trim();
     const s = document.getElementById("api_secret").value.trim();
-    if (!k || !s) {
-      alert("⚠️ لطفاً هر دو فیلد API Key و Secret Key صرافی را وارد کنید.");
-      return;
-    }
-    await checkUserIpCountry();
-    if (currentCompliance) {
-      showExchangeWarningModal(currentCompliance, true);
-    } else {
-      await executeRegisterExchangeApi();
+    const hasKeys = Boolean(k && s);
+    toggleStatusPill("api-loading-pill", true, getCurrentUiLang() === "en" ? "Checking exchange rules & IP..." : "در حال استعلام قوانین صرافی و بررسی IP...");
+    try {
+      await checkUserIpCountry();
+      if (USER_GSHEET_URL) {
+        const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+        const res = await fetch(USER_GSHEET_URL + sep + "action=check_exchange_rules&exchange=" + encodeURIComponent(ex));
+        const j = await res.json();
+        if (j && j.compliance) currentCompliance = j.compliance;
+      }
+      if (!currentCompliance) {
+        currentCompliance = {
+          exchange: "BINGX",
+          name: "BingX (بینگ‌ایکس)",
+          supports_5_markets: true,
+          missing_markets: [],
+          blocked_countries: ["IR", "US", "CA", "CN", "HK", "SG", "GB", "KP", "SY", "CU"],
+          blocked_names_fa: "ایران (IR)، آمریکا (US)، کانادا (CA)، چین (CN)، هنگ‌کنگ (HK)، سنگاپور و انگلیس",
+          kyc_policy_fa: "معاملات فیوچرز و برداشت تا سقف روزانه ۵۰,۰۰۰ تتر بدون احراز هویت (KYC) مجاز است؛ اما اتصال با IP کشورهای تحریمی بلافاصله باعث مسدود شدن حساب و اجباری شدن KYC می‌شود."
+        };
+      }
+      showExchangeWarningModal(currentCompliance, hasKeys);
+    } finally {
+      toggleStatusPill("api-loading-pill", false);
     }
   }
 
@@ -1957,7 +1972,7 @@
     const apiSec = document.getElementById("api_secret").value.trim();
     const isApiOk = (ex === "PAPER") || Boolean(apiKey && apiSec);
 
-    const showDbInMain = !USER_GSHEET_URL;
+    const showDbInMain = !isDbOk;
     (showDbInMain ? document.getElementById("db-slot-main") : document.getElementById("db-slot-modal")).appendChild(document.getElementById("db-conn-card"));
     (isTgOk ? document.getElementById("tg-slot-modal") : document.getElementById("tg-slot-main")).appendChild(document.getElementById("tg-conn-box"));
     (isApiOk ? document.getElementById("api-slot-modal") : document.getElementById("api-slot-main")).appendChild(document.getElementById("api-conn-box"));
@@ -2132,6 +2147,11 @@
         symSel.style.pointerEvents = effectiveLock ? "none" : "auto";
       }
       card.querySelectorAll("input, select, .btn-reset, .num-step-btn").forEach(el => {
+        if (el.id === "footer-terms-chk") {
+          el.disabled = false;
+          el.style.opacity = "1";
+          return;
+        }
         if (!el.closest("#tg-slot-main") && !el.closest("#api-slot-main")) {
           if (effectiveLock) {
             el.disabled = true;
@@ -4358,8 +4378,8 @@
     lastAppliedSettingsSig = sig;
 
     const activeEl = document.activeElement;
-    const isTextTyping = activeEl && (activeEl.tagName === "INPUT" && (activeEl.type === "text" || activeEl.type === "password"));
-    const activeId = isTextTyping ? activeEl.id : "";
+    const isInteracting = activeEl && ((activeEl.tagName === "INPUT" && (activeEl.type === "text" || activeEl.type === "password")) || activeEl.tagName === "SELECT");
+    const activeId = isInteracting ? activeEl.id : "";
     const setIfIdle = (id, val) => {
       const el = document.getElementById(id);
       if (el && activeId !== id && val !== undefined && String(el.value) !== String(val)) {
@@ -4645,60 +4665,119 @@
     }
   }
 
-  async function connectCustomDb() {
+  async function finalizeCustomDbConnection(targetUrl, shouldUpdateMaster) {
+    const isEnFin = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
+    USER_GSHEET_URL = targetUrl;
+    localStorage.setItem("USER_GSHEET_URL", USER_GSHEET_URL);
+    localStorage.setItem("LAST_VALID_USER_GSHEET_URL", USER_GSHEET_URL);
+    settingsLoaded = false;
+    syncFailStreak = 1;
+    updateDbBadge(false, isEnFin ? "Testing connection..." : "در حال تست اتصال...", true);
+    const okConn = await syncAll();
+    if (!okConn) {
+      USER_GSHEET_URL = "";
+      localStorage.removeItem("USER_GSHEET_URL");
+      updateDbBadge(false, isEnFin ? "🔴 Connection error (Open URL in browser & authorize)" : "🔴 خطا در اتصال (لینک را در مرورگر باز و مجوز دهید)", false);
+      return false;
+    }
+    if (shouldUpdateMaster && MASTER_GSHEET_URL) {
+      try {
+        await fetch(MASTER_GSHEET_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "register_user",
+            user_id: GATE_USER_ID,
+            user_url: USER_GSHEET_URL,
+            full_name: GATE_FULL_NAME
+          })
+        });
+      } catch (e) {}
+    }
+    setTimeout(async () => {
+      try {
+        await fetch(USER_GSHEET_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "wake_cloudflare_sync" })
+        });
+        setTimeout(() => { syncAll(); fetchCloudChart(activeChartAsset, activeChartTf); }, 3500);
+      } catch (eWr) {}
+    }, 2000);
+    fetchCloudChart(activeChartAsset, activeChartTf);
+    fetchCloudNews(true);
+    showSaveToast(
+      shouldUpdateMaster
+        ? (isEnFin ? "✅ Database connected & updated in administrator sheet." : "✅ دیتابیس متصل و آدرس آن در شیت مدیر به‌روزرسانی شد.")
+        : (isEnFin ? "✅ Connected to registered database successfully." : "✅ اتصال به دیتابیس ثبت‌شده با موفقیت برقرار شد.")
+    );
+    return true;
+  }
+
+  async function connectCustomDb(skipMasterCheck) {
+    const isEnDb = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     const rawUrl = document.getElementById("custom_db_url").value.trim();
     const expectedPrefix = new Array("https://", "script.google.", "com/").join("");
     if (!rawUrl.startsWith(expectedPrefix) || !rawUrl.includes("/exec")) {
-      alert("⚠️ آدرس وارد شده معتبر نیست! لینک باید با " + expectedPrefix + " شروع و به /exec ختم شود.");
+      alert(isEnDb ? ("⚠️ Invalid URL! Must start with " + expectedPrefix + " and end with /exec.") : ("⚠️ آدرس وارد شده معتبر نیست! لینک باید با " + expectedPrefix + " شروع و به /exec ختم شود."));
       return;
     }
     if (rawUrl === MASTER_GSHEET_URL) {
-      alert("⚠️ این آدرس مربوط به سرور مرکزی مدیریت کاربران است، نه دیتابیس شخصی شما! لطفاً آدرس Web App گوگل‌شیت شخصی خودتان (دارای Code.gs) را وارد کنید یا از دکمه «ساخت خودکار گوگل‌شیت» استفاده نمایید.");
+      alert(isEnDb ? "⚠️ This URL belongs to the central admin server, not your personal database! Please enter your personal Google Sheet Web App URL or use Auto-Create." : "⚠️ این آدرس مربوط به سرور مرکزی مدیریت کاربران است، نه دیتابیس شخصی شما! لطفاً آدرس Web App گوگل‌شیت شخصی خودتان را وارد کنید یا از دکمه «ساخت خودکار گوگل‌شیت» استفاده نمایید.");
       return;
     }
-    USER_GSHEET_URL = rawUrl;
-    localStorage.setItem("USER_GSHEET_URL", USER_GSHEET_URL);
-    settingsLoaded = false;
-    syncFailStreak = 1;
-    updateDbBadge(false, "در حال تست اتصال", true);
-    const okConn = await syncAll();
-    if (!okConn) {
-      updateDbBadge(false, "🔴 خطا در اتصال (لینک را در مرورگر باز و مجوز دهید)", false);
-    }
-    if (okConn) {
-      // اتصال وب‌اپ دیتابیس شخصی کاربر تاییدشده به ردیف او در شیت مرکزی مدیر (AddUser.gs)
-      if (MASTER_GSHEET_URL) {
-        try {
-          await fetch(MASTER_GSHEET_URL, {
-            method: "POST",
-            redirect: "follow",
-            headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify({
-              action: "register_user",
-              user_id: GATE_USER_ID,
-              user_url: USER_GSHEET_URL,
-              full_name: GATE_FULL_NAME
-            })
-          });
-        } catch (e) {}
-      }
-      setTimeout(async () => {
-        try {
-          await fetch(USER_GSHEET_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify({ action: "wake_cloudflare_sync" })
-          });
-          setTimeout(() => { syncAll(); fetchCloudChart(activeChartAsset, activeChartTf); }, 3500);
-        } catch (eWr) {}
-      }, 2000);
-      fetchCloudChart(activeChartAsset, activeChartTf);
-      fetchCloudNews(true);
-      showSaveToast("✅ دیتابیس متصل و در لیست انتظار تایید مدیر ثبت شد؛ به محض فعال‌سازی توسط مدیر، قیمت‌ها خودکار ظاهر می‌شوند.");
-    }
-  }
 
+    if (skipMasterCheck || !MASTER_GSHEET_URL) {
+      await finalizeCustomDbConnection(rawUrl, true);
+      return;
+    }
+
+    updateDbBadge(false, isEnDb ? "Checking URL in master sheet..." : "در حال بررسی آدرس در شیت مدیر...", true);
+    let urlExistsInMaster = false;
+    let prevMasterUrl = localStorage.getItem("LAST_VALID_USER_GSHEET_URL") || "";
+    try {
+      const sepM = MASTER_GSHEET_URL.includes("?") ? "&" : "?";
+      const rChk = await fetch(
+        MASTER_GSHEET_URL + sepM + "action=check_url_in_master&user_url=" + encodeURIComponent(rawUrl) + "&user_id=" + encodeURIComponent(GATE_USER_ID || "") + "&_t=" + Date.now(),
+        { redirect: "follow" }
+      );
+      if (rChk && rChk.ok) {
+        const jChk = await rChk.json();
+        if (jChk && jChk.ok) {
+          urlExistsInMaster = Boolean(jChk.url_found);
+          if (jChk.prev_user_url) prevMasterUrl = String(jChk.prev_user_url).trim();
+        }
+      }
+    } catch (eChk) {}
+
+    if (urlExistsInMaster) {
+      await finalizeCustomDbConnection(rawUrl, false);
+      return;
+    }
+
+    updateDbBadge(false, isEnDb ? "🟡 Awaiting URL update confirmation..." : "🟡 در انتظار تایید به‌روزرسانی آدرس...", false);
+    openConfirmActionModal(
+      isEnDb ? "🔄 Update Database Address in Master Sheet" : "🔄 به‌روزرسانی آدرس دیتابیس در شیت مدیر",
+      isEnDb
+        ? ("This Web App URL is not currently registered for your account (<b dir='ltr'>" + (GATE_USER_ID || "") + "</b>) in the administrator sheet.<br/>Do you want to update your database URL in the master sheet using your current User ID and Password?<br/><span style='color:#94a3b8; font-size:11px;'>• Click <b>Yes, Confirm</b> to update the master sheet and connect.<br/>• Click <b>Cancel</b> to restore your previously saved database URL.</span>")
+        : ("این آدرس دیتابیس در شیت مرکزی مدیر برای حساب شما (<b dir='ltr'>" + (GATE_USER_ID || "") + "</b>) ثبت نشده است.<br/>آیا قصد به‌روزرسانی آدرس در شیت مدیر با شناسه کاربری و گذرواژه فعلی خود را دارید؟<br/><span style='color:#94a3b8; font-size:11px;'>• با زدن <b>بله، تایید می‌کنم</b>، آدرس جدید با شناسه و گذرواژه شما در شیت مدیر ثبت و متصل می‌شود.<br/>• با زدن <b>انصراف</b>، آدرس قبلی شما که از قبل ثبت شده بود بازگردانی و متصل می‌شود.</span>"),
+      async () => {
+        await finalizeCustomDbConnection(rawUrl, true);
+      },
+      async () => {
+        if (prevMasterUrl && prevMasterUrl.startsWith(expectedPrefix) && prevMasterUrl.includes("/exec")) {
+          document.getElementById("custom_db_url").value = prevMasterUrl;
+          await finalizeCustomDbConnection(prevMasterUrl, false);
+          showSaveToast(isEnDb ? "↩️ Previous database URL restored and connected." : "↩️ آدرس دیتابیس قبلی شما بازگردانی و متصل شد.");
+        } else {
+          document.getElementById("custom_db_url").value = "";
+          updateDbBadge(false, isEnDb ? "🔴 Database URL not entered" : "🔴 آدرس دیتابیس وارد نشده", false);
+        }
+      }
+    );
+  }
   const GOOGLE_OAUTH_CLIENT_ID = "42451760661-gu684nf0c44g2cu51iohguq6nuq5igk3.apps.googleusercontent.com";
 
   function setAutoProvStatus(html, borderColor) {
@@ -4729,10 +4808,71 @@
     });
   }
 
+  function launchGoogleOAuthProvisionFlow() {
+    const scopes = [
+      ["https://", "www.googleapis.", "com/auth/drive.file"].join(""),
+      ["https://", "www.googleapis.", "com/auth/script.projects"].join(""),
+      ["https://", "www.googleapis.", "com/auth/script.deployments"].join("")
+    ].join(" ");
+
+    const tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_OAUTH_CLIENT_ID,
+      scope: scopes,
+      error_callback: (errObj) => {
+        const msgG = getCurrentUiLang() === "en"
+          ? ("🔴 Google OAuth Error (" + (errObj?.type || "403") + "): Ensure your Google Cloud Console app is set to In Production (or add your email to Test Users), then click Advanced -> Continue on the Google consent screen.")
+          : ("🔴 خطای دسترسی گوگل (" + (errObj?.type || "403") + "): مطمئن شوید وضعیت اپ در Google Cloud Console روی In Production است (یا ایمیل کاربر در Test Users ثبت شده) و در صفحه گوگل روی Advanced -> Continue کلیک کنید.");
+        setAutoProvStatus(msgG, "#ef4444");
+      },
+      callback: async (tokenResp) => {
+        if (!tokenResp || !tokenResp.access_token) {
+          setAutoProvStatus("🔴 تایید حساب گوگل انجام نشد یا پنجره بسته شد.", "#ef4444");
+          return;
+        }
+        await runGoogleAutoProvisionPipeline(tokenResp.access_token);
+      }
+    });
+    tokenClient.requestAccessToken({ prompt: "consent" });
+  }
+
   async function startGoogleAutoProvision() {
     try {
       await loadGoogleGsiSdk();
     } catch (e) {}
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      alert("⚠️ خطا در بارگذاری سرویس گوگل؛ لطفاً اتصال اینترنت/VPN را بررسی کرده و دوباره تلاش کنید.");
+      return;
+    }
+    const isEnProv = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
+    if (GATE_USER_ID) {
+      openConfirmActionModal(
+        isEnProv ? "🔐 Confirm User Account for New Database" : "🔐 تایید هویت حساب کاربری برای دیتابیس جدید",
+        isEnProv
+          ? ("Do you want to create the new database under your active User ID (<b dir='ltr'>" + GATE_USER_ID + "</b>) and update its database link in the administrator sheet?<br/><span style='color:#94a3b8; font-size:11px;'>• Click <b>Yes, Confirm</b> to create & link to this account.<br/>• Click <b>Cancel</b> to return to the Authentication screen and register a new User ID & Password (requires admin approval).</span>")
+          : ("آیا می‌خواهید دیتابیس جدید با شناسه کاربری و گذرواژه فعال فعلی شما (<b dir='ltr'>" + GATE_USER_ID + "</b>) ساخته شود و آدرس آن در شیت مدیر به‌روزرسانی گردد؟<br/><span style='color:#94a3b8; font-size:11px;'>• با زدن <b>بله، تایید می‌کنم</b>، دیتابیس برای همین شناسه ساخته و متصل می‌شود.<br/>• با زدن <b>انصراف</b>، به صفحه احراز هویت برمی‌گردید تا با شناسه و گذرواژه جدید وارد شوید (نیازمند تایید مجدد مدیر).</span>"),
+        () => {
+          launchGoogleOAuthProvisionFlow();
+        },
+        () => {
+          openConfirmActionModal(
+            isEnProv ? "🔄 Switch to New User Account" : "🔄 انتقال به صفحه احراز هویت جدید",
+            isEnProv
+              ? "You will now be redirected to the Authentication gate to enter a new User ID and Password. Note that a newly registered account will remain in PENDING status until approved by the administrator."
+              : "اکنون به پنجره احراز هویت منتقل می‌شوید تا شناسه کاربری و گذرواژه جدید خود را ثبت کنید. توجه داشته باشید که پس از ثبت مشخصات جدید، دسترسی شما تا زمان تایید مدیر در وضعیت انتظار (PENDING) باقی خواهد ماند.",
+            () => {
+              disconnectCustomDb();
+              resetAccessGate();
+              document.getElementById("main-app").style.display = "none";
+              document.getElementById("terms-modal").style.display = "none";
+              document.getElementById("access-gate-modal").style.display = "flex";
+            }
+          );
+        }
+      );
+      return;
+    }
+    launchGoogleOAuthProvisionFlow();
+  }
     if (!window.google || !google.accounts || !google.accounts.oauth2) {
       alert("⚠️ خطا در بارگذاری سرویس گوگل؛ لطفاً اتصال اینترنت/VPN را بررسی کرده و دوباره تلاش کنید.");
       return;
@@ -4857,10 +4997,9 @@
       }
       if (!webAppUrl) throw new Error("آدرس Web App دریافت نشد.");
 
-      USER_GSHEET_URL = webAppUrl;
-      localStorage.setItem("USER_GSHEET_URL", USER_GSHEET_URL);
       settingsLoaded = false;
       document.getElementById("custom_db_url").value = webAppUrl;
+      updateDbBadge(false, "🟡 در انتظار تایید مجوز گوگل...", false);
       setAutoProvStatus(
         "✅ <b>دیتابیس و موتور هوشمند شما با موفقیت ساخته شد!</b><br/>" +
         "⚠️ <b>فقط یک گام نهایی (تایید مجوز اجرا توسط گوگل):</b><br/>" +
@@ -4886,6 +5025,7 @@
               window._autoPollDone = true;
               clearInterval(autoCheckTimer);
               window.removeEventListener("focus", verifyAndFinalizeNewDb);
+              document.getElementById("custom_db_url").value = webAppUrl;
               await connectCustomDb();
               setAutoProvStatus(
                 "🟢 <b>اتصال دیتابیس اختصاصی شما با موفقیت برقرار و در سیستم ثبت شد!</b><br/>" +
