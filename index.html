@@ -1064,7 +1064,7 @@
           document.getElementById("main-app").style.display = "none";
           document.getElementById("access-gate-modal").style.display = "flex";
           document.getElementById("gate-user-id").value = uid;
-          document.getElementById("gate-user-id").type = "password";
+          document.getElementById("gate-user-id").type = "text";
           setGateStatusMsg("⛔ <b>اشتراک / مجوز دسترسی شناسه (" + maskSensitiveId(uid) + ") منقضی شده است.</b><br/>برای تمدید مجدد با مدیر سامانه هماهنگ نمایید.", "#ef4444");
           return;
         } else {
@@ -1084,7 +1084,8 @@
       document.getElementById("main-app").style.display = "none";
       document.getElementById("access-gate-modal").style.display = "flex";
       document.getElementById("gate-user-id").value = uid;
-      document.getElementById("gate-user-id").type = "password";
+      document.getElementById("gate-user-id").type = "text";
+      document.getElementById("gate-full-name").type = "password";
       const eyeBtnReset = document.getElementById("btn-toggle-gate-eye");
       if (eyeBtnReset) eyeBtnReset.innerText = "👁️";
 
