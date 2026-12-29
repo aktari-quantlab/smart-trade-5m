@@ -540,9 +540,7 @@
           </div>
           <label data-i18n="lbl_ex_select">انتخاب صرافی معاملاتی</label>
           <select id="exchange_select" onchange="onExchangeSelectChange()">
-            <option data-i18n="opt_ex_bingx" value="BINGX" selected>صرافی بینگ‌ایکس (BingX) — پشتیبانی کامل ۵ بازار + حساب آزمایشی VST (نیازمند VPN غیرایران)</option>
-            <option data-i18n="opt_ex_coinex" value="COINEX">صرافی کوین‌اکس (CoinEx) — فقط ارز دیجیتال و طلا (فاقد نفت، بورس آمریکا و ین)</option>
-            <option data-i18n="opt_ex_mexc" value="MEXC">صرافی مک‌سی (MEXC) — فقط ارز دیجیتال و طلا (حساسیت شدید به IP ایران و نیاز به احراز هویت)</option>
+            <option data-i18n="opt_ex_bingx" value="BINGX" selected>صرافی بینگ‌ایکس (BingX) — پشتیبانی کامل ۵ بازار + حساب مجازی VST و واقعی USDT (نیازمند VPN غیرایران)</option>
             <option data-i18n="opt_ex_paper" value="PAPER">شبیه‌ساز داخلی ابری ($100 مجازی) — تمرین بدون نیاز به صرافی، API و فیلترشکن</option>
           </select>
           <div id="api-keys-inputs">
@@ -1541,10 +1539,8 @@
   }
 
   function calcCompoundFeeClient(akey, initMrg, remMrg, lev, heldHours) {
-    const exEl = document.getElementById("exchange_select");
-    const ex = String((exEl && exEl.value) || "BINGX").toUpperCase();
-    const rateMap = { BINGX: 0.0005, COINEX: 0.0005, MEXC: 0.0002, PAPER: 0.0005 };
-    const rSide = rateMap[ex] || 0.0005;
+    const rateMap = { BINGX: 0.0005, PAPER: 0.0005 };
+    const rSide = rateMap.BINGX;
     const tradeFee = Math.round(((initMrg * lev * rSide) + (remMrg * lev * rSide)) * 100) / 100;
     const hSafe = Math.max(0, Number(heldHours || 0));
     const periods = akey === "BTC" ? Math.floor(hSafe / 8) : Math.floor(hSafe / 24);
@@ -1844,30 +1840,19 @@
     const ex = document.getElementById("exchange_select").value;
     const isPaper = (ex === "PAPER");
     const acctEl = document.getElementById("account_mode");
-    if (isPaper && acctEl.value !== "PAPER") acctEl.value = "PAPER";
-    else if (!isPaper && acctEl.value === "PAPER") acctEl.value = "USDT";
+    if (isPaper) {
+      acctEl.value = "PAPER";
+    } else if (acctEl.value === "PAPER") {
+      acctEl.value = "VST";
+    }
     document.getElementById("api-keys-inputs").style.display = isPaper ? "none" : "block";
     const supBadge = document.getElementById("exchange-5mkt-support");
-    if (ex === "BINGX" || ex === "PAPER") {
-      supBadge.innerText = "✅ پشتیبانی کامل از هر ۵ بازار";
+    if (supBadge) {
+      supBadge.innerText = L("ex_5mkt_ok");
       supBadge.style.color = "#4ade80";
-    } else {
-      supBadge.innerText = "⚠️ فقط کریپتو و طلا (بدون نفت، S&P500 و ین)";
-      supBadge.style.color = "#fb923c";
     }
-    refreshWalletDisplay();
-
-    if (USER_GSHEET_URL && !isPaper) {
-      try {
-        const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-        const res = await fetch(USER_GSHEET_URL + sep + "action=check_exchange_rules&exchange=" + encodeURIComponent(ex));
-        const j = await res.json();
-        if (j && j.compliance) {
-          currentCompliance = j.compliance;
-          showExchangeWarningModal(j.compliance, false);
-        }
-      } catch (e) {}
-    }
+    enforceAllRules();
+    refreshConnectionLayout();
     triggerAutoSave(true);
   }
 
@@ -1993,7 +1978,7 @@
     if (acct === "PAPER") {
       exEl.value = "PAPER";
       document.getElementById("api-keys-inputs").style.display = "none";
-    } else if (exEl.value === "PAPER") {
+    } else {
       exEl.value = "BINGX";
       document.getElementById("api-keys-inputs").style.display = "block";
     }
