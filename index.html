@@ -860,7 +860,7 @@
   const MASTER_GSHEET_URL = [
     "https://",
     "script.google.",
-    "com/macros/s/AKfycbzQYD2SLnyw7biYkgxjokA8PX9d2AqJiAyqnmfjNh_emkLj14eznkCRm1bHoWQlUsSm/exec"
+    "com/macros/s/AKfycbwdg9UluVRm8pLser5-t_MrY2cSYcY6Zt7_9lKAV8FDm3K3NTx0Wl6ovCYxqMnQ-0q5WQ/exec"
   ].join("");
   let USER_GSHEET_URL = localStorage.getItem("USER_GSHEET_URL") || "";
   let GATE_USER_ID = localStorage.getItem("GATE_USER_ID") || "";
@@ -1069,6 +1069,8 @@
           return;
         } else {
           localStorage.removeItem("GATE_VERIFIED_OK");
+          localStorage.removeItem("USER_GSHEET_URL");
+          USER_GSHEET_URL = "";
           document.getElementById("main-app").style.display = "none";
           document.getElementById("access-gate-modal").style.display = "flex";
           setGateStatusMsg("🟡 <b>درخواست شناسه (" + maskSensitiveId(uid) + ") هم‌اکنون در انتظار تایید مدیر سامانه است (PENDING).</b>", "#fbbf24");
@@ -1076,8 +1078,9 @@
         }
       }
 
-      if (isSilentBg) return;
       localStorage.removeItem("GATE_VERIFIED_OK");
+      localStorage.removeItem("USER_GSHEET_URL");
+      USER_GSHEET_URL = "";
       document.getElementById("main-app").style.display = "none";
       document.getElementById("access-gate-modal").style.display = "flex";
       document.getElementById("gate-user-id").value = uid;
@@ -2298,9 +2301,9 @@
       levLbl.innerText = L("lbl_lev_locked5");
       setZoneColor(levEl, "green");
 
-      document.getElementById("ema-label").innerText = L("lbl_ema_fmt", { opt: 100 });
-      document.getElementById("rsi-label").innerText = L("lbl_rsi_fmt", { opt: 14 });
-      document.getElementById("risk-label").innerText = L("lbl_atr_fmt", { opt: "2.0" });
+      document.getElementById("ema-label").innerText = L("lbl_ema_fmt");
+      document.getElementById("rsi-label").innerText = L("lbl_rsi_fmt");
+      document.getElementById("risk-label").innerText = L("lbl_atr_fmt");
       emaEl.value = 100; emaEl.disabled = true; emaEl.style.opacity = "0.55"; setZoneColor(emaEl, "green");
       rsiEl.value = 14; rsiEl.disabled = true; rsiEl.style.opacity = "0.55"; setZoneColor(rsiEl, "green");
       rkEl.value = 2; rkEl.disabled = true; rkEl.style.opacity = "0.55"; setZoneColor(rkEl, "green");
@@ -4709,7 +4712,7 @@
     }
   }
 
-  const GOOGLE_OAUTH_CLIENT_ID = "199004380501-kgdgcl298qt5kg8aaiksetbuj56tm6na.apps.googleusercontent.com";
+  const GOOGLE_OAUTH_CLIENT_ID = "42451760661-gu684nf0c44g2cu51iohguq6nuq5igk3.apps.googleusercontent.com";
 
   function setAutoProvStatus(html, borderColor) {
     const box = document.getElementById("auto-provision-status");
@@ -5336,7 +5339,7 @@
     } catch (eT1) {}
 
     if (!jBt) {
-      const btDirectFallback = ["https://", "trade-bot.", "askarimitari.", "workers.dev/?"].join("") + qParams.toString();
+      const btDirectFallback = ["https://", "bot.", "aktari-quantlab.", "workers.dev/?"].join("") + qParams.toString();
       const rBt2 = await fetch(btDirectFallback, { cache: "no-store" });
       if (rBt2 && rBt2.ok) jBt = await rBt2.json();
     }
