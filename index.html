@@ -1047,11 +1047,31 @@
           localStorage.setItem("GATE_FULL_NAME", GATE_FULL_NAME);
           localStorage.setItem("GATE_VERIFIED_OK", "1");
           const srvUserDbUrl = String(j.user_url || "").trim();
-          if (!USER_GSHEET_URL && srvUserDbUrl.startsWith("http") && srvUserDbUrl.includes("/exec") && srvUserDbUrl !== MASTER_GSHEET_URL) {
-            USER_GSHEET_URL = srvUserDbUrl;
-            localStorage.setItem("USER_GSHEET_URL", USER_GSHEET_URL);
-            const dbInp = document.getElementById("custom_db_url");
-            if (dbInp) dbInp.value = USER_GSHEET_URL;
+          const hasValidSrvUrl = srvUserDbUrl.startsWith("http") && srvUserDbUrl.includes("/exec") && srvUserDbUrl !== MASTER_GSHEET_URL;
+          if (hasValidSrvUrl) {
+            if (!USER_GSHEET_URL) {
+              USER_GSHEET_URL = srvUserDbUrl;
+              localStorage.setItem("USER_GSHEET_URL", USER_GSHEET_URL);
+              localStorage.setItem("LAST_VALID_USER_GSHEET_URL", USER_GSHEET_URL);
+              const dbInp = document.getElementById("custom_db_url");
+              if (dbInp && !dbInp.dataset.userInspecting) dbInp.value = USER_GSHEET_URL;
+            } else if (USER_GSHEET_URL.toLowerCase() !== srvUserDbUrl.toLowerCase()) {
+              const activeLangNow = (typeof getCurrentUiLang === "function") ? getCurrentUiLang() : "fa";
+              disconnectCustomDb();
+              if (activeLangNow === "en") {
+                updateDbBadge(false, "🔴 Inactive database URL! Please enter & connect your active datasheet URL.", false);
+                showTempBanner5s(
+                  "⚠️ Database Address Mismatch",
+                  "Your connected database URL does not match your active database in the administrator sheet. Please enter and connect your active datasheet URL."
+                );
+              } else {
+                updateDbBadge(false, "🔴 آدرس دیتابیس نامعتبر است! لطفاً آدرس دیتاشیت فعال خود را وارد کنید.", false);
+                showTempBanner5s(
+                  "⚠️ مغایرت آدرس دیتابیس",
+                  "آدرس دیتابیس متصل‌شده در این دستگاه با آدرس دیتابیس فعال شما در شیت مدیر مطابقت ندارد. برای استفاده از برنامه، آدرس دیتاشیت فعال خود را وارد و متصل کنید."
+                );
+              }
+            }
           }
           if (!isSilentBg) {
             document.getElementById("access-gate-modal").style.display = "none";
@@ -4811,6 +4831,17 @@
     });
   }
 
+  function renderAutoProvStatusByLang() {
+    const stObj = window.latestAutoProvState;
+    if (!stObj) return;
+    const isEnR = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
+    const box = document.getElementById("auto-provision-status");
+    if (!box) return;
+    box.style.display = "block";
+    box.style.borderColor = stObj.borderColor || "#38bdf8";
+    box.innerHTML = isEnR ? stObj.enHtml : stObj.faHtml;
+  }
+
   function launchGoogleOAuthProvisionFlow() {
     const scopes = [
       ["https://", "www.googleapis.", "com/auth/drive.file"].join(""),
@@ -4822,14 +4853,22 @@
       client_id: GOOGLE_OAUTH_CLIENT_ID,
       scope: scopes,
       error_callback: (errObj) => {
-        const msgG = getCurrentUiLang() === "en"
-          ? ("🔴 Google OAuth Error (" + (errObj?.type || "403") + "): Ensure your Google Cloud Console app is set to In Production (or add your email to Test Users), then click Advanced -> Continue on the Google consent screen.")
-          : ("🔴 خطای دسترسی گوگل (" + (errObj?.type || "403") + "): مطمئن شوید وضعیت اپ در Google Cloud Console روی In Production است (یا ایمیل کاربر در Test Users ثبت شده) و در صفحه گوگل روی Advanced -> Continue کلیک کنید.");
-        setAutoProvStatus(msgG, "#ef4444");
+        const errCode = String((errObj && errObj.type) || "popup_closed");
+        window.latestAutoProvState = {
+          borderColor: "#ef4444",
+          enHtml: "🔴 <b>Google Authorization Cancelled (" + errCode + "):</b> The Google sign-in popup was closed or blocked. Please click the button again and allow permissions.",
+          faHtml: "🔴 <b>تایید حساب گوگل لغو شد (" + errCode + "):</b> پنجره ورود گوگل بسته شد یا مجوز تایید نگردید. لطفاً دوباره دکمه ساخت خودکار را بزنید و مجوز را تایید کنید."
+        };
+        renderAutoProvStatusByLang();
       },
       callback: async (tokenResp) => {
         if (!tokenResp || !tokenResp.access_token) {
-          setAutoProvStatus("🔴 تایید حساب گوگل انجام نشد یا پنجره بسته شد.", "#ef4444");
+          window.latestAutoProvState = {
+            borderColor: "#ef4444",
+            enHtml: "🔴 Google account authorization was not completed or the popup was closed.",
+            faHtml: "🔴 تایید حساب گوگل انجام نشد یا پنجره بسته شد."
+          };
+          renderAutoProvStatusByLang();
           return;
         }
         await runGoogleAutoProvisionPipeline(tokenResp.access_token);
@@ -5013,25 +5052,24 @@
       if (dbUrlInput) dbUrlInput.value = webAppUrl;
       setConnectDbButtonDisabled(false);
       updateDbBadge(false, isEnPipe ? "🟡 Awaiting Google permission..." : "🟡 در انتظار تایید مجوز گوگل...", false);
-      setAutoProvStatus(
-        isEnPipe
-          ? ("✅ <b>Your private database has been created and placed in the connection field above!</b><br/>" +
-             "⚠️ <b>One final step (Google execution authorization):</b><br/>" +
-             "Click the green button below, select <b>Review Permissions &gt; Allow</b> on the Google page, and return here (connection & master sheet update will complete automatically):<br/>" +
-             "<a href='" + webAppUrl + "' target='_blank' style='display:block; text-align:center; margin:8px 0; padding:9px; background:#16a34a; color:#ffffff; border-radius:8px; font-weight:bold; text-decoration:none;'>🔓 Authorize & Activate New Database</a>" +
-             "📄 <b>Google Sheet in Drive:</b> <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>Open Google Sheet</a>")
-          : ("✅ <b>دیتابیس اختصاصی شما با موفقیت ساخته شد و در کادر آدرس بالا قرار گرفت!</b><br/>" +
-             "⚠️ <b>فقط یک گام نهایی (تایید مجوز اجرا توسط گوگل):</b><br/>" +
-             "روی دکمه سبز زیر بزنید، در صفحه گوگل روی <b>Review Permissions &gt; Allow</b> کلیک کنید و به برنامه برگردید (اتصال و به‌روزرسانی شیت مدیر به‌صورت خودکار تکمیل می‌شود):<br/>" +
-             "<a href='" + webAppUrl + "' target='_blank' style='display:block; text-align:center; margin:8px 0; padding:9px; background:#16a34a; color:#ffffff; border-radius:8px; font-weight:bold; text-decoration:none;'>🔓 تایید مجوز و فعال‌سازی نهایی دیتابیس</a>" +
-             "📄 <b>فایل شیت در درایو:</b> <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>مشاهده Google Sheet</a>"),
-        "#fbbf24"
-      );
+      window.latestAutoProvState = {
+        borderColor: "#fbbf24",
+        enHtml: "✅ <b>Your private database has been created and placed in the connection field above!</b><br/>" +
+                "⚠️ <b>One final step (Google execution authorization):</b><br/>" +
+                "Click the green button below, select <b>Review Permissions &gt; Allow</b> on the Google page, and return here (the extra tab will close & connection will complete automatically):<br/>" +
+                "<a href='" + webAppUrl + "' onclick=\"event.preventDefault(); window._t5AuthPopupWin = window.open('" + webAppUrl + "', 't5_google_auth_win');\" style='display:block; text-align:center; margin:8px 0; padding:9px; background:#16a34a; color:#ffffff; border-radius:8px; font-weight:bold; text-decoration:none; cursor:pointer;'>🔓 Authorize & Activate New Database</a>" +
+                "📄 <b>Google Sheet in Drive:</b> <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>Open Google Sheet</a>",
+        faHtml: "✅ <b>دیتابیس اختصاصی شما با موفقیت ساخته شد و در کادر آدرس بالا قرار گرفت!</b><br/>" +
+                "⚠️ <b>فقط یک گام نهایی (تایید مجوز اجرا توسط گوگل):</b><br/>" +
+                "روی دکمه سبز زیر بزنید، در صفحه گوگل روی <b>Review Permissions &gt; Allow</b> کلیک کنید و به برنامه برگردید (صفحه اضافی به‌صورت خودکار بسته شده و اتصال تکمیل می‌شود):<br/>" +
+                "<a href='" + webAppUrl + "' onclick=\"event.preventDefault(); window._t5AuthPopupWin = window.open('" + webAppUrl + "', 't5_google_auth_win');\" style='display:block; text-align:center; margin:8px 0; padding:9px; background:#16a34a; color:#ffffff; border-radius:8px; font-weight:bold; text-decoration:none; cursor:pointer;'>🔓 تایید مجوز و فعال‌سازی نهایی دیتابیس</a>" +
+                "📄 <b>فایل شیت در درایو:</b> <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>مشاهده Google Sheet</a>"
+      };
+      renderAutoProvStatusByLang();
 
       let pollTries = 0;
       const verifyAndFinalizeNewDb = async () => {
         if (window._autoPollDone) return;
-        const isEnNowPoll = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
         try {
           const testR = await fetch(webAppUrl + "?mask_secrets=1&_t=" + Date.now(), { redirect: "follow" });
           if (testR.ok) {
@@ -5040,17 +5078,22 @@
               window._autoPollDone = true;
               clearInterval(autoCheckTimer);
               window.removeEventListener("focus", verifyAndFinalizeNewDb);
+              try {
+                if (window._t5AuthPopupWin && !window._t5AuthPopupWin.closed) {
+                  window._t5AuthPopupWin.close();
+                }
+              } catch (eCls) {}
               const inpFinal = document.getElementById("custom_db_url");
               if (inpFinal) inpFinal.value = webAppUrl;
               await finalizeCustomDbConnection(webAppUrl, true);
-              setAutoProvStatus(
-                isEnNowPoll
-                  ? ("🟢 <b>Your new database is connected and updated in the administrator sheet!</b><br/>" +
-                     "📄 <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>Open Google Sheet in Drive</a>")
-                  : ("🟢 <b>اتصال دیتابیس جدید شما با موفقیت برقرار و در شیت مدیر به‌روزرسانی شد!</b><br/>" +
-                     "📄 <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>مشاهده Google Sheet در درایو</a>"),
-                "#22c55e"
-              );
+              window.latestAutoProvState = {
+                borderColor: "#22c55e",
+                enHtml: "🟢 <b>Your new database is connected and updated in the administrator sheet!</b><br/>" +
+                        "📄 <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>Open Google Sheet in Drive</a>",
+                faHtml: "🟢 <b>اتصال دیتابیس جدید شما با موفقیت برقرار و در شیت مدیر به‌روزرسانی شد!</b><br/>" +
+                        "📄 <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>مشاهده Google Sheet در درایو</a>"
+              };
+              renderAutoProvStatusByLang();
             }
           }
         } catch (ePoll) {}
@@ -6504,6 +6547,7 @@
       renderNewsBox();
       renderPrimaryStats();
       refreshConnectionLayout();
+      renderAutoProvStatusByLang();
       if (window.latestAllStateSnapshot) updateExtraTabs(window.latestAllStateSnapshot);
       if (window.latestBacktestCache) renderBacktestTableFromCache();
     }
