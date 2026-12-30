@@ -304,10 +304,10 @@
           <button type="button" id="btn-explore-mode" onclick="toggleExploreMode()" style="background:#052e16; border:1.5px solid #22c55e; color:#4ade80; border-radius:6px; padding:4px 7px; font-size:10.5px; font-weight:bold; cursor:pointer; white-space:nowrap;">🟢 حالت ترید</button>
           <button type="button" class="btn-help" data-i18n="help_btn" style="padding:4px 8px; font-size:10.5px; white-space:nowrap;" onclick="toggleHelp()">❓ راهنما</button>
           <div style="position:relative; display:inline-flex;">
-            <button type="button" id="btn-ui-lang-switch" onclick="toggleUiLangDropdown(event)" title="Change Language / تغییر زبان" style="background:#1e293b; border:1.5px solid #38bdf8; color:#f8fafc; border-radius:6px; padding:4px 6px; font-size:11px; font-weight:bold; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:3px;">🇮🇷<span style="font-size:10px;">FA</span></button>
-            <div id="ui-lang-dropdown" dir="ltr" onclick="event.stopPropagation()" style="display:none; position:absolute; top:100%; left:0; right:auto; z-index:980; margin-top:4px; background:#0f172a; border:1.5px solid #38bdf8; border-radius:9px; padding:4px; width:max-content; min-width:106px; box-shadow:0 8px 24px rgba(0,0,0,0.85); direction:ltr;">
-              <button type="button" dir="ltr" onclick="selectUiLangFromMenu('fa')" style="width:100%; display:flex; align-items:center; justify-content:flex-start; gap:5px; direction:ltr; text-align:left; background:#1e293b; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 8px; font-size:11px; cursor:pointer; margin-bottom:4px; white-space:nowrap; box-shadow:none;"><span>🇮🇷</span><span>فارسی</span><span style="color:#94a3b8; font-size:10px;">(FA)</span></button>
-              <button type="button" dir="ltr" onclick="selectUiLangFromMenu('en')" style="width:100%; display:flex; align-items:center; justify-content:flex-start; gap:5px; direction:ltr; text-align:left; background:#1e293b; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 8px; font-size:11px; cursor:pointer; white-space:nowrap; box-shadow:none;"><span>🇺🇸</span><span>English</span><span style="color:#94a3b8; font-size:10px;">(EN)</span></button>
+            <button type="button" id="btn-ui-lang-switch" onclick="toggleUiLangDropdown(event)" title="Change Language / تغییر زبان" style="background:#1e293b; border:1.5px solid #38bdf8; color:#f8fafc; border-radius:6px; padding:4px 6px; font-size:11px; font-weight:bold; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:4px;"><svg width="16" height="11" viewBox="0 0 16 11" style="border-radius:2px; flex-shrink:0;"><rect width="16" height="3.66" y="0" fill="#239F40"/><rect width="16" height="3.67" y="3.66" fill="#FFFFFF"/><rect width="16" height="3.67" y="7.33" fill="#DA0000"/><circle cx="8" cy="5.5" r="1.1" fill="#DA0000"/></svg><span style="font-size:10px;">FA</span></button>
+            <div id="ui-lang-dropdown" dir="ltr" onclick="event.stopPropagation()" style="display:none; position:absolute; top:100%; left:0; right:auto; z-index:980; margin-top:4px; background:#0f172a; border:1.5px solid #38bdf8; border-radius:9px; padding:4px; width:max-content; min-width:112px; box-shadow:0 8px 24px rgba(0,0,0,0.85); direction:ltr;">
+              <button type="button" dir="ltr" onclick="selectUiLangFromMenu('fa')" style="width:100%; display:flex; align-items:center; justify-content:flex-start; gap:6px; direction:ltr; text-align:left; background:#1e293b; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 8px; font-size:11px; cursor:pointer; margin-bottom:4px; white-space:nowrap; box-shadow:none;"><span id="dd-flag-fa"><svg width="16" height="11" viewBox="0 0 16 11" style="border-radius:2px; display:block;"><rect width="16" height="3.66" y="0" fill="#239F40"/><rect width="16" height="3.67" y="3.66" fill="#FFFFFF"/><rect width="16" height="3.67" y="7.33" fill="#DA0000"/><circle cx="8" cy="5.5" r="1.1" fill="#DA0000"/></svg></span><span>فارسی</span><span style="color:#94a3b8; font-size:10px;">(FA)</span></button>
+              <button type="button" dir="ltr" onclick="selectUiLangFromMenu('en')" style="width:100%; display:flex; align-items:center; justify-content:flex-start; gap:6px; direction:ltr; text-align:left; background:#1e293b; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 8px; font-size:11px; cursor:pointer; white-space:nowrap; box-shadow:none;"><span id="dd-flag-en"><svg width="16" height="11" viewBox="0 0 16 11" style="border-radius:2px; display:block;"><rect width="16" height="11" fill="#B22234"/><path d="M0 1.7H16M0 3.4H16M0 5.1H16M0 6.8H16M0 8.5H16M0 10.2H16" stroke="#FFFFFF" stroke-width="0.85"/><rect width="7.2" height="5.9" fill="#3C3B6E"/></svg></span><span>English</span><span style="color:#94a3b8; font-size:10px;">(EN)</span></button>
             </div>
           </div>
         </div>
@@ -1326,25 +1326,36 @@
     }
 
     const lastSetStart = window.latestFullSettings || new Object();
-    const hasOpenAuto5Pos = Array.isArray(lastOpenPositions) && lastOpenPositions.some(p => p && p.status === "OPEN" && (p.source_type === "AUTO_5" || !p.source_type));
+    const hasOpenAuto5Pos = Array.isArray(lastOpenPositions) && lastOpenPositions.some(p => p && p.status === "OPEN" && p.source_type === "AUTO_5");
     const isAuto5AlreadyRunning = (lastSetStart.auto_5_active === true) || hasOpenAuto5Pos;
-    if (!isMulti && isAuto && isAuto5AlreadyRunning) {
-      const isEnStWarn = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
-      let warnHtml = isEnStWarn
-        ? ("<div style='background:#451a03; border:1.5px solid #f59e0b; border-radius:8px; padding:14px; color:#fde68a; line-height:1.9; text-align:center;'>" +
-           "<b>⚠️ This market is already active in the Smart 5-Market Portfolio!</b><br/>" +
-           "Your selected market (<b>" + symTxt + "</b>) is automatically included in the active <b>5-Market Portfolio</b>; no new action was taken to restart it." +
-           "</div>")
-        : ("<div style='background:#451a03; border:1.5px solid #f59e0b; border-radius:8px; padding:14px; color:#fde68a; line-height:1.9; text-align:center;'>" +
-           "<b>⚠️ این بازار هم‌اکنون در سبد هوشمند ۵ بازاری فعال است!</b><br/>" +
-           "بازار انتخابی شما (<b>" + symTxt + "</b>) به صورت اتوماتیک جزئی از <b>معاملات ۵ بازاری</b> است که از قبل باز و فعال می‌باشد؛ بنابراین هیچ اقدام جدیدی برای شروع مجدد آن انجام نشد." +
-           "</div>");
+    const singleMapStart = lastSetStart.single_auto_map || new Object();
+    const targetAssetStart = getTargetAssetFromMode(symVal);
+    const isSingleAlreadyRunning = !isMulti && isAuto && (Boolean(singleMapStart[targetAssetStart]) || (Array.isArray(lastOpenPositions) && lastOpenPositions.some(p => p && p.status === "OPEN" && p.source_type === ("AUTO_SINGLE_" + targetAssetStart))));
+
+    if (isAuto && isAuto5AlreadyRunning) {
+      const warnTitle = isMulti ? L("already_active_auto5_title") : L("already_active_single_title");
+      const warnDesc = isMulti ? L("already_active_auto5_desc") : L("already_active_single_desc", { mkt: symTxt });
+      const warnHtml = "<div style='background:#451a03; border:1.5px solid #f59e0b; border-radius:8px; padding:14px; color:#fde68a; line-height:1.9; text-align:center;'>" +
+        "<b>" + warnTitle + "</b><br/>" + warnDesc + "</div>";
       if (btnStart) {
         btnStart.disabled = true;
         btnStart.style.opacity = "0.45";
         btnStart.style.cursor = "not-allowed";
       }
       document.getElementById("start-trade-summary").innerHTML = warnHtml;
+      document.getElementById("start-trade-modal").style.display = "flex";
+      return;
+    }
+
+    if (isSingleAlreadyRunning) {
+      const warnHtmlSingle = "<div style='background:#451a03; border:1.5px solid #f59e0b; border-radius:8px; padding:14px; color:#fde68a; line-height:1.9; text-align:center;'>" +
+        "<b>" + L("already_active_single_title") + "</b><br/>" + L("already_active_single_desc", { mkt: symTxt }) + "</div>";
+      if (btnStart) {
+        btnStart.disabled = true;
+        btnStart.style.opacity = "0.45";
+        btnStart.style.cursor = "not-allowed";
+      }
+      document.getElementById("start-trade-summary").innerHTML = warnHtmlSingle;
       document.getElementById("start-trade-modal").style.display = "flex";
       return;
     }
@@ -1392,13 +1403,14 @@
     window.currentProfitableManualPicks = candidates;
 
     if (isMulti || isAuto) {
-      let html = "<ul style='margin:0; padding-right:18px; line-height:1.9;'>";
-      html += "<li><b>سبد / بازار انتخابی:</b> " + symTxt + "</li>";
-      html += "<li><b>صرافی / حساب:</b> " + exTxt + "</li>";
-      html += "<li><b>حالت اجرا:</b> <span style='color:#4ade80; font-weight:bold;'>🟢 ترید خودکار هوشمند (" + (isMulti ? "کل ۵ بازار" : "فقط بازار انتخابی") + ")</span></li>";
-      html += "<li><b>تایم‌فریم و اهرم:</b> " + (isMulti ? "استاندارد ۵ بازاری (BTC: 4h | سایر: 1d | اهرم 2x–5x)" : ("تایم‌فریم " + tfVal + " با اهرم " + levVal + "x")) + "</li>";
-      html += "<li><b>نحوه ورود سرمایه:</b> " + allocTxt + " (" + allocVal + ")</li>";
-      html += "<li><b>صندوق امن حفظ سود:</b> " + (vaultOn ? ("فعال (" + document.getElementById("vault_percent").value + "٪ از سود)") : "غیرفعال") + "</li>";
+      const padSide = (getCurrentUiLang() === "en") ? "padding-left:18px;" : "padding-right:18px;";
+      let html = "<ul style='margin:0; " + padSide + " line-height:1.9;'>";
+      html += "<li><b>" + L("start_lbl_portfolio") + "</b> " + symTxt + "</li>";
+      html += "<li><b>" + L("start_lbl_exchange") + "</b> " + exTxt + "</li>";
+      html += "<li><b>" + L("start_lbl_exec") + "</b> <span style='color:#4ade80; font-weight:bold;'>" + (isMulti ? L("start_val_exec_5") : L("start_val_exec_1")) + "</span></li>";
+      html += "<li><b>" + L("start_lbl_tf_lev") + "</b> " + (isMulti ? L("start_val_tf_lev_5") : L("start_val_tf_lev_1", { tf: tfVal, lev: levVal })) + "</li>";
+      html += "<li><b>" + L("start_lbl_alloc") + "</b> " + allocTxt + " (" + allocVal + ")</li>";
+      html += "<li><b>" + L("start_lbl_vault") + "</b> " + (vaultOn ? L("start_val_vault_on", { pct: document.getElementById("vault_percent").value }) : L("start_val_vault_off")) + "</li>";
       html += "</ul>";
       if (candidates.length > 0) {
         html += "<div style='margin-top:10px; padding-top:8px; border-top:1px dashed #334155;'>" +
@@ -1631,6 +1643,13 @@
           body: JSON.stringify({ action: "start_trade_command", mode: sym, auto_trade: true, started_at: new Date().toISOString() })
         });
       } catch (e) {}
+      window.latestFullSettings = window.latestFullSettings || new Object();
+      if (isMulti) {
+        window.latestFullSettings.auto_5_active = true;
+      } else {
+        window.latestFullSettings.single_auto_map = window.latestFullSettings.single_auto_map || new Object();
+        window.latestFullSettings.single_auto_map[getTargetAssetFromMode(sym)] = true;
+      }
     }
     showSaveToast("✅ ترید خودکار فعال شد و مطابق استراتژی پایش می‌شود!");
   }
@@ -1723,10 +1742,11 @@
     const auto5Active = (lastSet.auto_5_active === true) || (auto5Positions.length > 0);
 
     if (auto5Active) {
+      const auto5ScopeTitle = L("scope_auto5_name");
       let sec1Html = "<div style='background:#1e293b; border:1px solid #38bdf8; border-radius:10px; padding:10px;'>" +
         "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;'>" +
-          "<b style='color:#38bdf8; font-size:12.5px;'>🌟 سبد هوشمند ۵ بازاری</b>" +
-          "<select id='modal-stop-auto5-sel' onchange=\"onModalScopeStopAttempt('AUTO_5', 'سبد هوشمند ۵ بازاری', this)\" style='width:auto; min-width:165px; margin:0; padding:6px 8px; font-size:11px;'>" +
+          "<b style='color:#38bdf8; font-size:12.5px;'>🌟 " + auto5ScopeTitle + "</b>" +
+          "<select id='modal-stop-auto5-sel' onchange=\"onModalScopeStopAttempt('AUTO_5', L('scope_auto5_name'), this)\" style='width:auto; min-width:165px; margin:0; padding:6px 8px; font-size:11px;'>" +
             "<option value='true' selected>🟢 روشن (در حال پایش)</option>" +
             "<option value='false'>⚪ خاموش (متوقف)</option>" +
           "</select>" +
@@ -1802,14 +1822,12 @@
     if (typeof alignAllSelectsByMajority === "function") alignAllSelectsByMajority(cpModal);
   }
 
-  function onModalScopeStopAttempt(scopeKey, labelFa, selectEl) {
-    const isEnStop = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
+  function onModalScopeStopAttempt(scopeKey, labelText, selectEl) {
+    const cleanScopeName = (scopeKey === "AUTO_5") ? L("scope_auto5_name") : ((typeof translateModalTextEn === "function") ? translateModalTextEn(labelText) : labelText);
     if (selectEl.value === "false") {
       openConfirmActionModal(
-        isEnStop ? ("⚠️ Confirm Stopping Auto-Trading (" + labelFa + ")") : ("⚠️ تایید توقف معاملات خودکار (" + labelFa + ")"),
-        isEnStop
-          ? ("Are you sure you want to turn off auto-trading for <b>" + labelFa + "</b> from now on? (Existing open positions will remain open until closed manually or hitting SL/TP).")
-          : ("آیا مطمئن هستید که می‌خواهید معاملات خودکار <b>" + labelFa + "</b> را از این لحظه به بعد خاموش کنید؟ (پوزیشن‌های باز فعلی تا زمان بستن دستی یا رسیدن به حد سود/ضرر باز می‌مانند)."),
+        L("confirm_stop_title", { name: cleanScopeName }),
+        L("confirm_stop_msg", { name: cleanScopeName }),
         async () => {
           if (scopeKey === "AUTO_5") {
             const curS = document.getElementById("symbol").value;
@@ -4586,8 +4604,12 @@
       initDisplayTimePrefsUI();
       refreshAllVisibleTimes();
     }
-    if (s.ui_lang && !localStorage.getItem("t5_ui_lang") && typeof applyUiLanguage === "function") {
-      applyUiLanguage(String(s.ui_lang), false);
+    if (s.ui_lang && typeof applyUiLanguage === "function") {
+      const targetSrvLang = String(s.ui_lang) === "en" ? "en" : "fa";
+      if (getCurrentUiLang() !== targetSrvLang) {
+        applyUiLanguage(targetSrvLang, false);
+        syncStaticBiLangLabels(targetSrvLang);
+      }
     }
     if (s.test_high_freq_mode !== undefined) {
       setHighFreqTestState(Boolean(s.test_high_freq_mode));
@@ -4756,9 +4778,10 @@
           applySettings(all.settings);
         }
       } else if (!settingsLoaded && !isExploreMode && !isSavingSettings) {
-        // اگر دیتابیس تازه یا خالی است، فرم گوشی و کامپیوتر به حالت استاندارد ۵ بازاری هماهنگ می‌شود
+        // برای کاربر جدید، سبد ۵ بازاری پیش‌فرض غیرفعال است تا کاربر شخصاً آن را شروع کند
+        window.latestFullSettings = { auto_5_active: false, single_auto_map: new Object(), symbol: "AUTO_5", auto_trade: false };
         document.getElementById("symbol").value = "AUTO_5";
-        document.getElementById("auto").value = "true";
+        document.getElementById("auto").value = "false";
         activeChartAsset = "BTC";
         activeChartTf = "4h";
         enforceAllRules();
@@ -5483,10 +5506,9 @@
 
   async function deleteSelectedMissed() {
     if (!USER_GSHEET_URL) return;
-    const isEnDelM = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     const selectedIds = Array.from(document.querySelectorAll(".chk-missed-row:checked")).map(cb => cb.value);
     if (!selectedIds.length) {
-      alert(isEnDelM ? "⚠️ Please check at least one signal to delete first." : "⚠️ لطفاً ابتدا تیک پوزیشن(های) مورد نظر برای حذف را بزنید.");
+      alert(L("alert_sel_missed_del"));
       return;
     }
     const totalRows = document.querySelectorAll(".chk-missed-row").length;
@@ -5521,10 +5543,9 @@
 
   async function deleteSelectedTrades() {
     if (!USER_GSHEET_URL) return;
-    const isEnDelT = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     const selectedKeys = Array.from(document.querySelectorAll(".chk-trade-row:checked")).map(cb => cb.value);
     if (!selectedKeys.length) {
-      alert(isEnDelT ? "⚠️ Please check at least one trade row in history to delete first." : "⚠️ لطفاً ابتدا تیک ردیف(های) مورد نظر در تاریخچه را برای حذف بزنید.");
+      alert(L("alert_sel_trade_del"));
       return;
     }
     const totalRows = document.querySelectorAll(".chk-trade-row").length;
@@ -5573,9 +5594,8 @@
   }
 
   function exportExcel() {
-    const isEnExl = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     if (!globalTrades.length) {
-      alert(isEnExl ? "⚠️ No trades recorded yet to export to Excel." : "⚠️ هنوز معامله‌ای برای خروجی اکسل ثبت نشده است.");
+      alert(L("alert_no_excel_trades"));
       return;
     }
     const calcDuration = (tOpen, tClose) => {

@@ -223,7 +223,29 @@ const LANG_DB = {
     btn_sim_sig: "🧪 تست شبیه‌سازی سیگنال",
     db_word: "دیتابیس",
     tg_word: "تلگرام",
-    ex_word: "صرافی"
+    ex_word: "صرافی",
+    alert_no_excel_trades: "⚠️ هنوز معامله‌ای برای خروجی اکسل ثبت نشده است.",
+    alert_sel_missed_del: "⚠️ لطفاً ابتدا تیک پوزیشن(های) مورد نظر برای حذف را بزنید.",
+    alert_sel_trade_del: "⚠️ لطفاً ابتدا تیک ردیف(های) مورد نظر در تاریخچه را برای حذف بزنید.",
+    scope_auto5_name: "سبد هوشمند ۵ بازاری",
+    confirm_stop_title: "⚠️ تایید توقف معاملات خودکار ({name})",
+    confirm_stop_msg: "آیا مطمئن هستید که می‌خواهید معاملات خودکار <b>{name}</b> را از این لحظه به بعد خاموش کنید؟ (پوزیشن‌های باز فعلی تا زمان بستن دستی یا رسیدن به حد سود/ضرر باز می‌مانند).",
+    already_active_auto5_title: "⚠️ سبد هوشمند ۵ بازاری هم‌اکنون فعال است!",
+    already_active_auto5_desc: "پایش و معاملات خودکار ۵ بازاری از قبل روشن و در حال اجراست و تمامی ۵ بازار را پوشش می‌دهد؛ بنابراین نیازی به شروع مجدد آن نیست.",
+    already_active_single_title: "⚠️ معامله خودکار این بازار هم‌اکنون فعال است!",
+    already_active_single_desc: "ترید خودکار برای بازار <b>{mkt}</b> از قبل روشن و در حال پایش است؛ نیازی به شروع مجدد آن نیست.",
+    start_lbl_portfolio: "سبد / بازار انتخابی:",
+    start_lbl_exchange: "صرافی / حساب:",
+    start_lbl_exec: "حالت اجرا:",
+    start_val_exec_5: "🟢 ترید خودکار هوشمند (کل ۵ بازار)",
+    start_val_exec_1: "🟢 ترید خودکار هوشمند (فقط بازار انتخابی)",
+    start_lbl_tf_lev: "تایم‌فریم و اهرم:",
+    start_val_tf_lev_5: "استاندارد ۵ بازاری (BTC: 4h | سایر: 1d | اهرم 2x–5x)",
+    start_val_tf_lev_1: "تایم‌فریم {tf} با اهرم {lev}x",
+    start_lbl_alloc: "نحوه ورود سرمایه:",
+    start_lbl_vault: "صندوق امن حفظ سود:",
+    start_val_vault_on: "فعال ({pct}٪ از سود)",
+    start_val_vault_off: "غیرفعال"
   },
   en: {
     dir: "ltr",
@@ -445,7 +467,29 @@ const LANG_DB = {
     btn_sim_sig: "🧪 Test Simulated Signal",
     db_word: "Database",
     tg_word: "Telegram",
-    ex_word: "Exchange"
+    ex_word: "Exchange",
+    alert_no_excel_trades: "⚠️ No trades recorded yet to export to Excel.",
+    alert_sel_missed_del: "⚠️ Please check at least one missed signal to delete first.",
+    alert_sel_trade_del: "⚠️ Please check at least one trade row in history to delete first.",
+    scope_auto5_name: "Smart 5-Market Portfolio",
+    confirm_stop_title: "⚠️ Confirm Stopping Auto-Trading ({name})",
+    confirm_stop_msg: "Are you sure you want to turn off auto-trading for <b>{name}</b> from now on? (Existing open positions will remain open until closed manually or hitting SL/TP).",
+    already_active_auto5_title: "⚠️ Smart 5-Market Portfolio is Already Active!",
+    already_active_auto5_desc: "The 5-Market automated strategy is already ON and monitoring all 5 markets; no duplicate start action is needed.",
+    already_active_single_title: "⚠️ Single-Market Auto Trading is Already Active!",
+    already_active_single_desc: "Automated trading for <b>{mkt}</b> is already ON and actively monitoring; no duplicate start action is needed.",
+    start_lbl_portfolio: "Selected Portfolio / Market:",
+    start_lbl_exchange: "Exchange / Account:",
+    start_lbl_exec: "Execution Mode:",
+    start_val_exec_5: "🟢 Smart Automated Trading (All 5 Markets)",
+    start_val_exec_1: "🟢 Smart Automated Trading (Selected Market Only)",
+    start_lbl_tf_lev: "Timeframe & Leverage:",
+    start_val_tf_lev_5: "5-Market Standard (BTC: 4h | Others: 1d | Lev 2x–5x)",
+    start_val_tf_lev_1: "Timeframe {tf} with {lev}x Leverage",
+    start_lbl_alloc: "Position Sizing:",
+    start_lbl_vault: "Safe Profit Vault:",
+    start_val_vault_on: "Active ({pct}% of profit)",
+    start_val_vault_off: "Inactive"
   }
 };
 
@@ -538,10 +582,16 @@ function applyUiLanguage(langCode, persistToDb) {
     gateUidInp.placeholder = (code === "en") ? "User ID" : "شناسه کاربری";
   }
 
+  const svgFlagIr = '<svg width="16" height="11" viewBox="0 0 16 11" style="border-radius:2px; flex-shrink:0; display:inline-block; vertical-align:middle;"><rect width="16" height="3.66" y="0" fill="#239F40"/><rect width="16" height="3.67" y="3.66" fill="#FFFFFF"/><rect width="16" height="3.67" y="7.33" fill="#DA0000"/><circle cx="8" cy="5.5" r="1.1" fill="#DA0000"/></svg>';
+  const svgFlagUs = '<svg width="16" height="11" viewBox="0 0 16 11" style="border-radius:2px; flex-shrink:0; display:inline-block; vertical-align:middle;"><rect width="16" height="11" fill="#B22234"/><path d="M0 1.7H16M0 3.4H16M0 5.1H16M0 6.8H16M0 8.5H16M0 10.2H16" stroke="#FFFFFF" stroke-width="0.85"/><rect width="7.2" height="5.9" fill="#3C3B6E"/></svg>';
   const topLangBtn = document.getElementById("btn-ui-lang-switch");
   if (topLangBtn) {
-    topLangBtn.innerHTML = `<span>${cfg.flag}</span><span style="font-size:10px;">${cfg.short}</span>`;
+    topLangBtn.innerHTML = `${code === "en" ? svgFlagUs : svgFlagIr}<span style="font-size:10px;">${cfg.short}</span>`;
   }
+  const ddFaFlag = document.getElementById("dd-flag-fa");
+  const ddEnFlag = document.getElementById("dd-flag-en");
+  if (ddFaFlag) ddFaFlag.innerHTML = svgFlagIr;
+  if (ddEnFlag) ddEnFlag.innerHTML = svgFlagUs;
 
   // ۲. تغییر خودکار پیش‌فرض تقویم و ساعت بر اساس زبان انتخابی (فارسی: شمسی + تهران | انگلیسی: میلادی + UTC)
   if (persistToDb || localStorage.getItem("t5_user_manual_time_pref") !== "1") {
