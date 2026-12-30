@@ -293,8 +293,8 @@
             <button type="button" id="btn-sim-reset-icon" onclick="toggleSimResetMenu(event)" title="Reset Simulator" style="display:none; background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; border-radius:6px; width:24px; height:24px; padding:0; font-size:12px; cursor:pointer; box-shadow:none; align-items:center; justify-content:center;">🔄</button>
           </span>
           <div id="sim-reset-menu" onclick="event.stopPropagation()" style="display:none; position:absolute; top:100%; inset-inline-start:0; z-index:950; margin-top:4px; background:#0f172a; border:1.5px solid #38bdf8; border-radius:9px; padding:6px; min-width:225px; box-shadow:0 8px 24px rgba(0,0,0,0.8);">
-            <button type="button" onclick="executeSimReset(false)" style="width:100%; text-align:start; background:#1e293b; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:7px 10px; font-size:11px; font-weight:bold; cursor:pointer; margin-bottom:5px; box-shadow:none;">💵 فقط ریست موجودی (به سرمایه پایه)</button>
-            <button type="button" onclick="executeSimReset(true)" style="width:100%; text-align:start; background:#450a0a; color:#fca5a5; border:1px solid #ef4444; border-radius:6px; padding:7px 10px; font-size:11px; font-weight:bold; cursor:pointer; box-shadow:none;">🗑️ ریست موجودی و حذف تاریخچه معاملات قبلی</button>
+            <button type="button" id="btn-sim-reset-bal-only" onclick="executeSimReset(false)" style="width:100%; text-align:start; background:#1e293b; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:7px 10px; font-size:11px; font-weight:bold; cursor:pointer; margin-bottom:5px; box-shadow:none;">💵 فقط ریست موجودی (به سرمایه پایه)</button>
+            <button type="button" id="btn-sim-reset-all" onclick="executeSimReset(true)" style="width:100%; text-align:start; background:#450a0a; color:#fca5a5; border:1px solid #ef4444; border-radius:6px; padding:7px 10px; font-size:11px; font-weight:bold; cursor:pointer; box-shadow:none;">🗑️ ریست موجودی و حذف تاریخچه معاملات قبلی</button>
           </div>
           <span><span data-i18n="vault_bal_lbl">🏦 صندوق امن:</span> <b id="vault-bal" style="color:#fbbf24; direction:ltr;">0.00 $</b></span>
         </div>
@@ -423,15 +423,15 @@
         </div>
       </div>
 
-      <div id="auto5-tf-info" class="box" style="margin-top:8px; border:1px solid #22c55e; text-align:right; background:#14532d;">
-        <div style="color:#ffffff; font-weight:bold; margin-bottom:4px;">⏱️ تایم‌فریم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری (مطابق استراتژی تاییدشده):</div>
+      <div id="auto5-tf-info" class="box" style="margin-top:8px; border:1px solid #22c55e; text-align:start; background:#14532d;">
+        <div id="auto5-tf-title-lbl" style="color:#ffffff; font-weight:bold; margin-bottom:4px;">⏱️ تایم‌فریم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری (مطابق استراتژی تاییدشده):</div>
         <div style="color:#f8fafc; font-size:11.5px; direction:ltr; text-align:center; background:#0f172a; padding:6px; border-radius:6px; border:1px solid #334155;">
           ₿ BTC: <b style="color:#4ade80;">4H (Long-Only)</b> &nbsp;|&nbsp; 🪙 GOLD: <b style="color:#4ade80;">1D</b> &nbsp;|&nbsp; 🛢️ OIL: <b style="color:#4ade80;">1D</b> &nbsp;|&nbsp; 📈 S&amp;P 500: <b style="color:#4ade80;">1D</b> &nbsp;|&nbsp; 💱 USD/JPY: <b style="color:#4ade80;">1D (Long-Only)</b>
         </div>
       </div>
 
-      <div id="multi-lev-box" class="box" style="margin-top:8px; border:1px solid #22c55e; text-align:right; background:#14532d;">
-        <div style="color:#ffffff; font-weight:bold; margin-bottom:4px;">⚖️ اهرم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری:</div>
+      <div id="multi-lev-box" class="box" style="margin-top:8px; border:1px solid #22c55e; text-align:start; background:#14532d;">
+        <div id="auto5-lev-title-lbl" style="color:#ffffff; font-weight:bold; margin-bottom:4px;">⚖️ اهرم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری:</div>
         <div style="color:#f8fafc; font-size:11.5px; direction:ltr; text-align:center; background:#0f172a; padding:6px; border-radius:6px; border:1px solid #334155;">
           ₿ BTC: <b style="color:#4ade80;">2x–4x</b> &nbsp;|&nbsp; 🪙 GOLD: <b style="color:#4ade80;">4x / 3x</b> &nbsp;|&nbsp; 🛢️ OIL: <b style="color:#4ade80;">3x</b> &nbsp;|&nbsp; 📈 S&amp;P 500: <b style="color:#4ade80;">4x / 3x</b> &nbsp;|&nbsp; 💱 USD/JPY: <b style="color:#4ade80;">5x</b>
         </div>
@@ -1036,10 +1036,16 @@
   }
 
   async function verifyAccessFromMaster(uid, fullName, submitIfNew, isSilentBg, isGateAutoPoll) {
+    const isEnVer = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     const btn = document.getElementById("btn-gate-check");
     btn.disabled = true;
     btn.style.opacity = "0.65";
-    if (!isSilentBg) setGateStatusMsg("⏳ در حال بررسی مجوز دسترسی از سرور مدیر...", "#38bdf8");
+    if (!isSilentBg && !isGateAutoPoll) {
+      setGateStatusMsg(
+        isEnVer ? "⏳ Verifying access license with administrator server..." : "⏳ در حال بررسی مجوز دسترسی از سرور مدیر...",
+        "#38bdf8"
+      );
+    }
     try {
       const sep = MASTER_GSHEET_URL.includes("?") ? "&" : "?";
       const ctrlGate = new AbortController();
@@ -2407,7 +2413,14 @@
         smartOpt.disabled = false;
       }
       if (isAutoOn) {
-        const levRangeTextMap = {
+        const isEnLev = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
+        const levRangeTextMap = isEnLev ? {
+          BTC: "Smart 2x–4x",
+          GOLD: "Smart 3x–4x",
+          OIL: "Fixed Standard 3x",
+          SP500: "Smart 3x–4x",
+          USDJPY: "Fixed Standard 5x"
+        } : {
           BTC: "هوشمند \u20662x-4x\u2069",
           GOLD: "هوشمند \u20663x-4x\u2069",
           OIL: "ثابت استاندارد \u20663x\u2069",
@@ -2424,9 +2437,9 @@
         document.getElementById("risk-label").innerText = L("lbl_atr_fmt");
         levEl.dataset.isAutoTextLev = "1";
         levEl.type = "text";
-        levEl.style.direction = "rtl";
+        levEl.style.direction = isEnLev ? "ltr" : "rtl";
         levEl.style.textAlign = "center";
-        levEl.value = levRangeTextMap[targetAsset] || ("ثابت استاندارد \u2066" + std.lev + "x\u2069");
+        levEl.value = levRangeTextMap[targetAsset] || (isEnLev ? ("Fixed Standard " + std.lev + "x") : ("ثابت استاندارد \u2066" + std.lev + "x\u2069"));
         levEl.disabled = true; levEl.style.opacity = "0.85"; levLbl.innerText = L("lbl_lev_auto_fmt", { mkt: targetAsset }); setZoneColor(levEl, "green");
         emaEl.value = std.ema; emaEl.disabled = true; emaEl.style.opacity = "0.65"; setZoneColor(emaEl, "green");
         rsiEl.value = std.rsi; rsiEl.disabled = true; rsiEl.style.opacity = "0.65"; setZoneColor(rsiEl, "green");
@@ -4314,7 +4327,7 @@
         const emptyTr = document.createElement("tr");
         const emptyTd = document.createElement("td");
         emptyTd.colSpan = 13;
-        emptyTd.textContent = "هنوز معامله‌ای ثبت نشده است.";
+        emptyTd.textContent = L("no_trades_msg");
         emptyTr.appendChild(emptyTd);
         tBody.appendChild(emptyTr);
       }
@@ -4421,7 +4434,7 @@
         const emptyTr = document.createElement("tr");
         const emptyTd = document.createElement("td");
         emptyTd.colSpan = 9;
-        emptyTd.textContent = "اعلان از دست رفته‌ای با این فیلتر ثبت نشده است.";
+        emptyTd.textContent = L("no_missed_msg");
         emptyTr.appendChild(emptyTd);
         mBody.appendChild(emptyTr);
       }
@@ -4596,7 +4609,7 @@
     localSettingsRev = Math.max(localSettingsRev + 1, Date.now());
     const prevFull = window.latestFullSettings || new Object();
     const payload = {
-      auto_5_active: prevFull.auto_5_active !== undefined ? Boolean(prevFull.auto_5_active) : true,
+      auto_5_active: prevFull.auto_5_active !== undefined ? Boolean(prevFull.auto_5_active) : false,
       single_auto_map: prevFull.single_auto_map || new Object(),
       account_mode: document.getElementById("account_mode").value,
       symbol: document.getElementById("symbol").value,
@@ -4726,16 +4739,20 @@
   }
 
   async function initDbState() {
+    const isEnInit = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     enforceAllRules();
     checkUserIpCountry();
     if (USER_GSHEET_URL) {
       document.getElementById("custom_db_url").value = USER_GSHEET_URL;
-      updateDbBadge(false, "در حال اتصال", true);
+      updateDbBadge(false, isEnInit ? "Connecting..." : "در حال اتصال...", true);
       await syncAll();
+      if (!lastMarketData || !Number(lastMarketData.current_price)) {
+        showSaveToast(isEnInit ? "⏳ Syncing live market prices & charts from cloud..." : "⏳ در حال دریافت و همگام‌سازی قیمت‌های زنده و نمودارها...");
+      }
       fetchCloudChart(activeChartAsset, activeChartTf);
       fetchCloudNews(true);
     } else {
-      updateDbBadge(false, "🔴 آدرس دیتابیس وارد نشده", false);
+      updateDbBadge(false, L("db_disconnected_badge"), false);
     }
   }
 
@@ -5334,9 +5351,10 @@
   }
 
   async function testTelegram() {
-    if (!USER_GSHEET_URL) { alert("⚠️ ابتدا دیتابیس را متصل کنید."); return; }
+    const isEnTgAlert = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
+    if (!USER_GSHEET_URL) { alert(isEnTgAlert ? "⚠️ Please connect your database first." : "⚠️ ابتدا دیتابیس را متصل کنید."); return; }
     const tk = document.getElementById("tg_token").value.trim(), cid = document.getElementById("tg_chat_id").value.trim();
-    if (!tk || !cid) { alert("لطفاً Bot Token و Chat ID را وارد کنید."); return; }
+    if (!tk || !cid) { alert(isEnTgAlert ? "⚠️ Please enter both Bot Token and Chat ID." : "⚠️ لطفاً Bot Token و Chat ID را وارد کنید."); return; }
     const isEnTg = getCurrentUiLang() === "en";
     toggleStatusPill("tg-loading-pill", true, isEnTg ? "Sending test via Google Cloud..." : "در حال ارسال تست از سرور گوگل");
     try {
@@ -6716,6 +6734,15 @@
       enforceAllRules();
       checkUserIpCountry();
       renderNewsBox();
+      const isEnSwitch = (code === "en");
+      const a5TfLbl = document.getElementById("auto5-tf-title-lbl");
+      const a5LevLbl = document.getElementById("auto5-lev-title-lbl");
+      const rBalBtn = document.getElementById("btn-sim-reset-bal-only");
+      const rAllBtn = document.getElementById("btn-sim-reset-all");
+      if (a5TfLbl) a5TfLbl.innerText = isEnSwitch ? "⏱️ Locked Timeframes in 5-Market Auto Portfolio (Strategy Verified):" : "⏱️ تایم‌فریم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری (مطابق استراتژی تاییدشده):";
+      if (a5LevLbl) a5LevLbl.innerText = isEnSwitch ? "⚖️ Locked Leverages in 5-Market Auto Portfolio:" : "⚖️ اهرم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری:";
+      if (rBalBtn) rBalBtn.innerText = isEnSwitch ? "💵 Reset Balance Only (To Base Capital)" : "💵 فقط ریست موجودی (به سرمایه پایه)";
+      if (rAllBtn) rAllBtn.innerText = isEnSwitch ? "🗑️ Reset Balance & Clear Previous Trade History" : "🗑️ ریست موجودی و حذف تاریخچه معاملات قبلی";
       renderPrimaryStats();
       refreshConnectionLayout();
       updateAutoProvisionButtonVisibility();
