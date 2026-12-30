@@ -540,8 +540,8 @@
           </div>
           <label data-i18n="lbl_ex_select">انتخاب صرافی معاملاتی</label>
           <select id="exchange_select" onchange="onExchangeSelectChange()">
-            <option data-i18n="opt_ex_bingx" value="BINGX" selected>صرافی بینگ‌ایکس (BingX) — پشتیبانی کامل ۵ بازار + حساب مجازی VST و واقعی USDT (نیازمند VPN غیرایران)</option>
-            <option data-i18n="opt_ex_paper" value="PAPER">شبیه‌ساز داخلی ابری ($100 مجازی) — تمرین بدون نیاز به صرافی، API و فیلترشکن</option>
+            <option data-i18n="opt_ex_bingx" value="BINGX">صرافی بینگ‌ایکس (BingX) — پشتیبانی کامل ۵ بازار + حساب مجازی VST و واقعی USDT (نیازمند VPN غیرایران)</option>
+            <option data-i18n="opt_ex_paper" value="PAPER" selected>شبیه‌ساز داخلی ابری ($100 مجازی) — تمرین بدون نیاز به صرافی، API و فیلترشکن</option>
           </select>
           <div id="api-keys-inputs">
             <label data-i18n="lbl_api_key">کلید API صرافی</label><input id="api_key" class="ltr" type="password" placeholder="API Key" oninput="onAnySettingChange()">
@@ -816,12 +816,9 @@
           <div id="auto-provision-status" style="display:none; margin-top:8px; font-size:11px; line-height:1.8; color:#e2e8f0; background:#0f172a; border:1px solid #334155; border-radius:7px; padding:8px;"></div>
         </div>
         <label data-i18n="lbl_webapp_url" style="color:#fbbf24;">آدرس اتصال دیتابیس اختصاصی (Web App URL):</label>
-        <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; align-items:stretch;">
-          <div style="display:flex; flex:1; min-width:220px; gap:4px; align-items:stretch;">
-            <button type="button" id="btn-copy-db-url" onclick="copyCustomDbUrl()" title="کپی آدرس / Copy URL" style="width:24px; min-width:24px; flex-shrink:0; padding:0; background:#334155; color:#38bdf8; border:1px solid #475569; border-radius:6px; font-weight:bold; cursor:pointer; font-size:12px; display:inline-flex; align-items:center; justify-content:center;">📋</button>
-            <input id="custom_db_url" class="ltr" type="text" oninput="onCustomDbUrlInput()" onfocus="this.dataset.userInspecting='1'" onblur="delete this.dataset.userInspecting" placeholder=["https://", "script.google.", "com/macros/s/.../exec"].join("") style="flex:1; min-width:0; margin-top:0; overflow-x:auto; text-overflow:clip;">
-          </div>
-          <button type="button" id="btn-connect-custom-db" onclick="connectCustomDb()" style="background:#16a34a; color:white; border:none; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer;">🔗 اتصال و ذخیره</button>
+        <div style="display:flex; width:100%; margin-top:4px; gap:4px; align-items:stretch;">
+          <button type="button" id="btn-copy-db-url" onclick="copyCustomDbUrl()" title="کپی آدرس / Copy URL" style="width:26px; min-width:26px; flex-shrink:0; padding:0; background:#334155; color:#38bdf8; border:1px solid #475569; border-radius:7px; font-weight:bold; cursor:pointer; font-size:12.5px; display:inline-flex; align-items:center; justify-content:center;">📋</button>
+          <input id="custom_db_url" class="ltr" type="text" readonly onfocus="this.dataset.userInspecting='1'" onblur="delete this.dataset.userInspecting" placeholder="---" style="flex:1; min-width:0; margin-top:0; overflow-x:auto; text-overflow:clip; background:#1e293b; color:#cbd5e1; cursor:text;">
         </div>
         <div id="wipe-db-wrapper" style="display:none; margin-top:8px;">
           <button type="button" id="btn-wipe-database" onclick="requestWipeFullDatabase()" style="width:100%; padding:8px 12px; background:#450a0a; color:#fca5a5; border:1px solid #ef4444; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11.5px;">🧹 پاکسازی کامل دیتابیس و بازنشانی سوابق</button>
@@ -1011,6 +1008,26 @@
     }
   }
 
+  let gatePendingPollTimer = null;
+  function stopGatePendingAutoPoll() {
+    if (gatePendingPollTimer) {
+      clearInterval(gatePendingPollTimer);
+      gatePendingPollTimer = null;
+    }
+  }
+  function startGatePendingAutoPoll(uid, pass) {
+    stopGatePendingAutoPoll();
+    if (!uid || !pass) return;
+    gatePendingPollTimer = setInterval(async () => {
+      const gateModal = document.getElementById("access-gate-modal");
+      if (!gateModal || gateModal.style.display !== "flex") {
+        stopGatePendingAutoPoll();
+        return;
+      }
+      await verifyAccessFromMaster(uid, pass, false, false, true);
+    }, 10000);
+  }
+
   function setGateStatusMsg(html, borderColor) {
     const box = document.getElementById("gate-status-box");
     box.style.display = "block";
@@ -1018,7 +1035,7 @@
     box.innerHTML = html;
   }
 
-  async function verifyAccessFromMaster(uid, fullName, submitIfNew, isSilentBg) {
+  async function verifyAccessFromMaster(uid, fullName, submitIfNew, isSilentBg, isGateAutoPoll) {
     const btn = document.getElementById("btn-gate-check");
     btn.disabled = true;
     btn.style.opacity = "0.65";
@@ -1041,8 +1058,10 @@
           setGateStatusMsg(getCurrentUiLang() === "en" ? "⛔ <b>Incorrect Password!</b> Please enter the valid Password for this User ID." : "⛔ <b>گذرواژه اشتباه است!</b> لطفاً گذرواژه صحیح مربوط به این شناسه کاربری را وارد کنید.", "#ef4444");
           return;
         }
+        const isEnGt = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
         const st = String(j.status || "PENDING").toUpperCase();
         if (st === "ACTIVE") {
+          stopGatePendingAutoPoll();
           GATE_USER_ID = uid;
           GATE_FULL_NAME = fullName || j.full_name || "";
           localStorage.setItem("GATE_USER_ID", GATE_USER_ID);
@@ -1073,33 +1092,61 @@
               if (gsBox) gsBox.style.display = "none";
               return;
             }
+          } else {
+            USER_GSHEET_URL = "";
+            localStorage.removeItem("USER_GSHEET_URL");
+            const dbInpEmpty = document.getElementById("custom_db_url");
+            if (dbInpEmpty) dbInpEmpty.value = "";
           }
           if (!isSilentBg) {
-            document.getElementById("access-gate-modal").style.display = "none";
-            proceedAfterAccessGranted();
+            if (isGateAutoPoll) {
+              setGateStatusMsg(
+                isEnGt
+                  ? "✅ <b>Your account has been approved!</b> Entering platform..."
+                  : "✅ <b>حساب کاربری شما تایید و فعال شد!</b> در حال ورود به برنامه...",
+                "#22c55e"
+              );
+              setTimeout(() => {
+                document.getElementById("access-gate-modal").style.display = "none";
+                proceedAfterAccessGranted();
+              }, 1100);
+            } else {
+              document.getElementById("access-gate-modal").style.display = "none";
+              proceedAfterAccessGranted();
+            }
           } else if (USER_GSHEET_URL && !settingsLoaded) {
             initDbState();
           }
           return;
         } else if (st === "EXPIRED") {
-
+          stopGatePendingAutoPoll();
           localStorage.removeItem("GATE_VERIFIED_OK");
           document.getElementById("main-app").style.display = "none";
           document.getElementById("access-gate-modal").style.display = "flex";
           document.getElementById("gate-user-id").value = uid;
           document.getElementById("gate-user-id").type = "text";
-          setGateStatusMsg("⛔ <b>اشتراک / مجوز دسترسی شناسه (" + maskSensitiveId(uid) + ") منقضی شده است.</b><br/>برای تمدید مجدد با مدیر سامانه هماهنگ نمایید.", "#ef4444");
+          setGateStatusMsg(
+            isEnGt
+              ? ("⛔ <b>Access license for (" + maskSensitiveId(uid) + ") has expired.</b><br/>Please contact support for renewal.")
+              : ("⛔ <b>اشتراک / مجوز دسترسی شناسه (" + maskSensitiveId(uid) + ") منقضی شده است.</b><br/>برای تمدید مجدد با مدیر سامانه هماهنگ نمایید."),
+            "#ef4444"
+          );
           return;
         } else {
-      localStorage.removeItem("GATE_VERIFIED_OK");
-      localStorage.removeItem("USER_GSHEET_URL");
-      USER_GSHEET_URL = "";
-      window.hasMasterRegisteredUrl = false;
-      updateAutoProvisionButtonVisibility();
-      document.getElementById("main-app").style.display = "none";
-      document.getElementById("terms-modal").style.display = "none";
-      document.getElementById("access-gate-modal").style.display = "flex";
-          setGateStatusMsg("🟡 <b>درخواست شناسه (" + maskSensitiveId(uid) + ") هم‌اکنون در انتظار تایید مدیر سامانه است (PENDING).</b>", "#fbbf24");
+          localStorage.removeItem("GATE_VERIFIED_OK");
+          localStorage.removeItem("USER_GSHEET_URL");
+          USER_GSHEET_URL = "";
+          document.getElementById("main-app").style.display = "none";
+          document.getElementById("access-gate-modal").style.display = "flex";
+          if (!isGateAutoPoll) {
+            setGateStatusMsg(
+              isEnGt
+                ? ("🟡 <b>Request for (" + maskSensitiveId(uid) + ") is awaiting admin approval (PENDING).</b><br/><span style='font-size:10.5px; color:#94a3b8;'>🔄 Auto-checking every 10s; you will enter automatically upon approval.</span>")
+                : ("🟡 <b>درخواست شناسه (" + maskSensitiveId(uid) + ") در انتظار تایید مدیر است (PENDING).</b><br/><span style='font-size:10.5px; color:#94a3b8;'>🔄 بررسی خودکار هر ۱۰ ثانیه فعال است؛ به محض تایید مدیر خودکار وارد می‌شوید.</span>"),
+              "#fbbf24"
+            );
+          }
+          startGatePendingAutoPoll(uid, fullName);
           return;
         }
       }
@@ -1126,11 +1173,18 @@
           headers: { "Content-Type": "text/plain" },
           body: JSON.stringify({ action: "request_access", user_id: uid, full_name: fullName })
         });
+        const isEnSub = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
         GATE_USER_ID = uid;
         GATE_FULL_NAME = fullName;
         localStorage.setItem("GATE_USER_ID", GATE_USER_ID);
         localStorage.setItem("GATE_FULL_NAME", GATE_FULL_NAME);
-        setGateStatusMsg("✅ <b>درخواست دسترسی شما با موفقیت ثبت شد!</b><br/>وضعیت فعلی: <b>در انتظار تایید مدیر (PENDING)</b>. پس از تایید مدیر، روی دکمه «بررسی مجوز» کلیک کنید.", "#22c55e");
+        setGateStatusMsg(
+          isEnSub
+            ? "✅ <b>Access request submitted!</b><br/>Status: <b>Pending Admin Approval (PENDING)</b>. Auto-checking every 10s..."
+            : "✅ <b>درخواست دسترسی شما با موفقیت ثبت شد!</b><br/>وضعیت فعلی: <b>در انتظار تایید مدیر (PENDING)</b>. بررسی خودکار هر ۱۰ ثانیه فعال است...",
+          "#22c55e"
+        );
+        startGatePendingAutoPoll(uid, fullName);
       } else {
         setGateStatusMsg("⛔ شناسه شما در لیست کاربران مجاز ثبت نشده است؛ نام خود را وارد کرده و دکمه «بررسی مجوز / ثبت درخواست» را بزنید.", "#ef4444");
       }
@@ -1648,9 +1702,9 @@
     const isAutoCur = document.getElementById("auto").value === "true";
     const lastSet = window.latestFullSettings || new Object();
 
-    // بخش ۱: سبد هوشمند ۵ بازاری (فقط زمانی که فعال است نمایش داده می‌شود؛ با خاموش شدن حذف می‌گردد)
-    const auto5Active = (lastSet.auto_5_active !== undefined) ? Boolean(lastSet.auto_5_active) : (isMultiCur && isAutoCur);
-    const auto5Positions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === "AUTO_5" || (!x.p.source_type && isMultiCur));
+    // بخش ۱: سبد هوشمند ۵ بازاری (فقط زمانی که کاربر آن را شروع کرده یا پوزیشن باز ۵ بازاری داشته باشد نمایش داده می‌شود)
+    const auto5Positions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === "AUTO_5");
+    const auto5Active = (lastSet.auto_5_active === true) || (auto5Positions.length > 0);
 
     if (auto5Active) {
       let sec1Html = "<div style='background:#1e293b; border:1px solid #38bdf8; border-radius:10px; padding:10px;'>" +
@@ -2212,17 +2266,10 @@
   }
 
   function setConnectDbButtonDisabled(disabled) {
-    const btn = document.getElementById("btn-connect-custom-db");
-    if (!btn) return;
-    btn.disabled = Boolean(disabled);
-    btn.style.opacity = disabled ? "0.45" : "1";
-    btn.style.cursor = disabled ? "not-allowed" : "pointer";
-    btn.innerText = disabled ? L("btn_connected_db") : L("btn_connect_db");
+    updateAutoProvisionButtonVisibility();
   }
 
-  function onCustomDbUrlInput() {
-    setConnectDbButtonDisabled(false);
-  }
+  function onCustomDbUrlInput() {}
 
   function initDbConnNotifUI() {
     const chk = document.getElementById("db-conn-notif-chk");
@@ -2873,8 +2920,8 @@
     const glossary = new Array(
       new Array(/(صندوق\s+){2,}/gi, "صندوق "),
       new Array(/صندوق\s+قابل\s+معامله\s+(?:در\s+بورس|اسپات)\s*(?:\([^)]+\))?/gi, "صندوق بورسی ETF"),
-      new Array(/فدرال رزرو(?:\s*\(بانک مرکزی آمریکا\))?/gi, "فدرال رزرو (بانک مرکزی آمریکا)"),
-      new Array(/بانک مرکزی آمریکا(?:\s*\(بانک مرکزی آمریکا\))?/gi, "فدرال رزرو (بانک مرکزی آمریکا)"),
+      new Array(/فدرال\s*رزرو(?:\s*\(+[^()]*بانک\s*مرکزی[^()]*\)+)+/gi, "فدرال رزرو (بانک مرکزی آمریکا)"),
+      new Array(/فدرال\s*رزرو(?!\s*\(بانک مرکزی آمریکا\))/gi, "فدرال رزرو (بانک مرکزی آمریکا)"),
       new Array(/کاهش نرخ بهره|نرخ بهره را کاهش/gi, "کاهش نرخ بهره"),
       new Array(/افزایش نرخ بهره|نرخ بهره را افزایش/gi, "افزایش نرخ بهره"),
       new Array(/بازده خزانه داری|بازده اوراق خزانه/gi, "بازده اوراق خزانه آمریکا"),
@@ -4911,6 +4958,7 @@
     const provWrap = document.getElementById("auto-provision-wrapper");
     const wipeWrap = document.getElementById("wipe-db-wrapper");
     const wipeBtn = document.getElementById("btn-wipe-database");
+    const copyBtn = document.getElementById("btn-copy-db-url");
     const hasExistingDb = Boolean(window.hasMasterRegisteredUrl || USER_GSHEET_URL);
     if (provWrap) {
       provWrap.style.display = hasExistingDb ? "none" : "block";
@@ -4918,12 +4966,62 @@
     if (wipeWrap) {
       wipeWrap.style.display = USER_GSHEET_URL ? "block" : "none";
     }
+    if (copyBtn) {
+      const hasUrlVal = Boolean(USER_GSHEET_URL);
+      copyBtn.disabled = !hasUrlVal;
+      copyBtn.style.opacity = hasUrlVal ? "1" : "0.4";
+      copyBtn.style.cursor = hasUrlVal ? "pointer" : "not-allowed";
+    }
     if (wipeBtn) {
       wipeBtn.innerText = isEnVis
         ? "🧹 Wipe Database & Reset All Records"
         : "🧹 پاکسازی کامل دیتابیس و بازنشانی سوابق";
     }
   }
+
+  (function initLockedParamHelperToast() {
+    let lastHintTs = 0;
+    const handleLockedTap = (ev) => {
+      const card = document.getElementById("params-settings-card");
+      if (!card || !card.contains(ev.target)) return;
+      if (ev.target.closest("#tg-slot-main") || ev.target.closest("#api-slot-main") || ev.target.id === "footer-terms-chk") return;
+      const targetCtrl = ev.target.closest("input, select, .num-step-btn, .num-step-wrap");
+      if (!targetCtrl) return;
+      const actualInp = targetCtrl.classList.contains("num-step-wrap")
+        ? targetCtrl.querySelector("input")
+        : (targetCtrl.classList.contains("num-step-btn") ? targetCtrl.closest(".num-step-wrap")?.querySelector("input") : targetCtrl);
+      if (!actualInp || !actualInp.disabled) return;
+      if (Date.now() - lastHintTs < 1800) return;
+      lastHintTs = Date.now();
+
+      const isEnH = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
+      const modeH = document.getElementById("symbol").value;
+      const isMultiH = modeH.startsWith("AUTO_5") || modeH.startsWith("PAPER_5");
+      const isAutoSingleH = !isMultiH && (document.getElementById("auto").value === "true");
+      const isTouchLockedH = isParamTouchLocked && !isExploreMode;
+
+      let hintMsg = "";
+      if (isTouchLockedH) {
+        hintMsg = isEnH
+          ? "🔒 Editing is locked. Tap 'Free Edit' at the top right to unlock."
+          : "🔒 قفل ویرایش فعال است؛ برای تغییر، دکمه «ویرایش آزاد» را بزنید.";
+      } else if (isMultiH) {
+        hintMsg = isEnH
+          ? "🌟 Locked in 5-Market Auto Portfolio; select a single market to customize."
+          : "🌟 در سبد ۵ بازاری قفل است؛ برای تغییر دستی، یک بازار تکی انتخاب کنید.";
+      } else if (isAutoSingleH) {
+        hintMsg = isEnH
+          ? "🤖 Locked in Auto-Trade mode; switch Auto-Trade to OFF (Manual) to edit."
+          : "🤖 در حالت معامله خودکار قفل است؛ برای تغییر، معامله خودکار را دستی کنید.";
+      } else if (actualInp.id === "base_capital" || actualInp.id === "vault_percent") {
+        hintMsg = isEnH
+          ? "🏦 Enable Profit Safe Vault first to edit vault settings."
+          : "🏦 ابتدا صندوق ذخیره سود را فعال کنید.";
+      }
+      if (hintMsg) showSaveToast(hintMsg);
+    };
+    document.addEventListener("pointerdown", handleLockedTap, { passive: true });
+  })();
 
   async function requestWipeFullDatabase() {
     const isEnWp = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
@@ -6593,6 +6691,7 @@
       window._lastTradesSig = "";
       window._lastMissedSig = "";
       localStorage.removeItem("newsFaCache_v2");
+      localStorage.removeItem("newsTrCache_fa");
     } catch (e) {}
   }
 
