@@ -6825,26 +6825,12 @@
     if (a5LevLbl) a5LevLbl.innerText = isEnSwitch ? "⚖️ Locked Leverages in 5-Market Auto Portfolio:" : "⚖️ اهرم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری:";
     if (rBalBtn) rBalBtn.innerText = isEnSwitch ? "💵 Reset Balance Only (To Base Capital)" : "💵 فقط ریست موجودی (به سرمایه پایه)";
     if (rAllBtn) rAllBtn.innerText = isEnSwitch ? "🗑️ Reset Balance & Clear Previous Trade History" : "🗑️ ریست موجودی و حذف تاریخچه معاملات قبلی";
-  }
-
-  function syncStaticBiLangLabels(code) {
-    const isEnSwitch = (code === "en");
-    const a5TfLbl = document.getElementById("auto5-tf-title-lbl");
-    const a5LevLbl = document.getElementById("auto5-lev-title-lbl");
-    const rBalBtn = document.getElementById("btn-sim-reset-bal-only");
-    const rAllBtn = document.getElementById("btn-sim-reset-all");
-    if (a5TfLbl) a5TfLbl.innerText = isEnSwitch ? "⏱️ Locked Timeframes in 5-Market Auto Portfolio (Strategy Verified):" : "⏱️ تایم‌فریم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری (مطابق استراتژی تاییدشده):";
-    if (a5LevLbl) a5LevLbl.innerText = isEnSwitch ? "⚖️ Locked Leverages in 5-Market Auto Portfolio:" : "⚖️ اهرم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری:";
-    if (rBalBtn) rBalBtn.innerText = isEnSwitch ? "💵 Reset Balance Only (To Base Capital)" : "💵 فقط ریست موجودی (به سرمایه پایه)";
-    if (rAllBtn) rAllBtn.innerText = isEnSwitch ? "🗑️ Reset Balance & Clear Previous Trade History" : "🗑️ ریست موجودی و حذف تاریخچه معاملات قبلی";
     const syncBanner = document.getElementById("initial-sync-banner");
     if (syncBanner && syncBanner.style.display === "flex") updateInitialSyncBanner(true);
   }
 
   if (typeof applyUiLanguage === "function" && typeof getCurrentUiLang === "function") {
     applyUiLanguage(getCurrentUiLang(), false);
-    syncStaticBiLangLabels(getCurrentUiLang());
-  }
     syncStaticBiLangLabels(getCurrentUiLang());
   }
 
