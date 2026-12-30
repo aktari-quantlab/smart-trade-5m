@@ -811,18 +811,20 @@
             <span id="db-status-badge" style="font-size:11px; padding:3px 8px; border-radius:6px; background:#450a0a; color:#fca5a5;">🔴 متصل نیست</span>
           </div>
         </div>
-        <div style="margin-top:8px; margin-bottom:10px; background:#1e293b; border:1px solid #38bdf8; border-radius:8px; padding:10px;">
+        <div id="auto-provision-wrapper" style="margin-top:8px; margin-bottom:10px; background:#1e293b; border:1px solid #38bdf8; border-radius:8px; padding:10px;">
           <button type="button" id="btn-auto-provision-google" data-i18n="btn_auto_google" onclick="startGoogleAutoProvision()" style="width:100%; padding:10px; background:linear-gradient(90deg, #0284c7, #2563eb); color:#ffffff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">🔐 ساخت خودکار گوگل‌شیت و اتصال با حساب گوگل</button>
           <div id="auto-provision-status" style="display:none; margin-top:8px; font-size:11px; line-height:1.8; color:#e2e8f0; background:#0f172a; border:1px solid #334155; border-radius:7px; padding:8px;"></div>
         </div>
         <label data-i18n="lbl_webapp_url" style="color:#fbbf24;">آدرس اتصال دیتابیس اختصاصی (Web App URL):</label>
         <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; align-items:stretch;">
           <div style="display:flex; flex:1; min-width:220px; gap:4px; align-items:stretch;">
+            <button type="button" id="btn-copy-db-url" onclick="copyCustomDbUrl()" title="کپی آدرس / Copy URL" style="width:24px; min-width:24px; flex-shrink:0; padding:0; background:#334155; color:#38bdf8; border:1px solid #475569; border-radius:6px; font-weight:bold; cursor:pointer; font-size:12px; display:inline-flex; align-items:center; justify-content:center;">📋</button>
             <input id="custom_db_url" class="ltr" type="text" oninput="onCustomDbUrlInput()" onfocus="this.dataset.userInspecting='1'" onblur="delete this.dataset.userInspecting" placeholder=["https://", "script.google.", "com/macros/s/.../exec"].join("") style="flex:1; min-width:0; margin-top:0; overflow-x:auto; text-overflow:clip;">
-            <button type="button" id="btn-copy-db-url" onclick="copyCustomDbUrl()" title="کپی آدرس / Copy URL" style="width:36px; flex-shrink:0; padding:0; background:#334155; color:#38bdf8; border:1px solid #475569; border-radius:8px; font-weight:bold; cursor:pointer; font-size:14px; display:inline-flex; align-items:center; justify-content:center;">📋</button>
           </div>
           <button type="button" id="btn-connect-custom-db" onclick="connectCustomDb()" style="background:#16a34a; color:white; border:none; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer;">🔗 اتصال و ذخیره</button>
-          <button type="button" onclick="disconnectCustomDb()" style="background:#dc2626; color:white; border:none; border-radius:8px; padding:9px 10px; font-weight:bold; cursor:pointer;">✖</button>
+        </div>
+        <div id="wipe-db-wrapper" style="display:none; margin-top:8px;">
+          <button type="button" id="btn-wipe-database" onclick="requestWipeFullDatabase()" style="width:100%; padding:8px 12px; background:#450a0a; color:#fca5a5; border:1px solid #ef4444; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11.5px;">🧹 پاکسازی کامل دیتابیس و بازنشانی سوابق</button>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:7px; border-top:1px dashed #334155;">
           <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:10.5px; color:#cbd5e1; cursor:pointer;">
@@ -1048,6 +1050,8 @@
           localStorage.setItem("GATE_VERIFIED_OK", "1");
           const srvUserDbUrl = String(j.user_url || "").trim();
           const hasValidSrvUrl = srvUserDbUrl.startsWith("http") && srvUserDbUrl.includes("/exec") && srvUserDbUrl !== MASTER_GSHEET_URL;
+          window.hasMasterRegisteredUrl = hasValidSrvUrl;
+          updateAutoProvisionButtonVisibility();
           if (hasValidSrvUrl) {
             if (!USER_GSHEET_URL) {
               USER_GSHEET_URL = srvUserDbUrl;
@@ -1056,21 +1060,18 @@
               const dbInp = document.getElementById("custom_db_url");
               if (dbInp && !dbInp.dataset.userInspecting) dbInp.value = USER_GSHEET_URL;
             } else if (USER_GSHEET_URL.toLowerCase() !== srvUserDbUrl.toLowerCase()) {
-              const activeLangNow = (typeof getCurrentUiLang === "function") ? getCurrentUiLang() : "fa";
               disconnectCustomDb();
-              if (activeLangNow === "en") {
-                updateDbBadge(false, "🔴 Inactive database URL! Please enter & connect your active datasheet URL.", false);
-                showTempBanner5s(
-                  "⚠️ Database Address Mismatch",
-                  "Your connected database URL does not match your active database in the administrator sheet. Please enter and connect your active datasheet URL."
-                );
-              } else {
-                updateDbBadge(false, "🔴 آدرس دیتابیس نامعتبر است! لطفاً آدرس دیتاشیت فعال خود را وارد کنید.", false);
-                showTempBanner5s(
-                  "⚠️ مغایرت آدرس دیتابیس",
-                  "آدرس دیتابیس متصل‌شده در این دستگاه با آدرس دیتابیس فعال شما در شیت مدیر مطابقت ندارد. برای استفاده از برنامه، آدرس دیتاشیت فعال خود را وارد و متصل کنید."
-                );
-              }
+              localStorage.removeItem("GATE_VERIFIED_OK");
+              document.getElementById("main-app").style.display = "none";
+              document.getElementById("terms-modal").style.display = "none";
+              document.getElementById("access-gate-modal").style.display = "flex";
+              document.getElementById("gate-user-id").value = uid;
+              document.getElementById("gate-user-id").type = "text";
+              document.getElementById("gate-full-name").value = "";
+              document.getElementById("gate-full-name").type = "password";
+              const gsBox = document.getElementById("gate-status-box");
+              if (gsBox) gsBox.style.display = "none";
+              return;
             }
           }
           if (!isSilentBg) {
@@ -1090,11 +1091,14 @@
           setGateStatusMsg("⛔ <b>اشتراک / مجوز دسترسی شناسه (" + maskSensitiveId(uid) + ") منقضی شده است.</b><br/>برای تمدید مجدد با مدیر سامانه هماهنگ نمایید.", "#ef4444");
           return;
         } else {
-          localStorage.removeItem("GATE_VERIFIED_OK");
-          localStorage.removeItem("USER_GSHEET_URL");
-          USER_GSHEET_URL = "";
-          document.getElementById("main-app").style.display = "none";
-          document.getElementById("access-gate-modal").style.display = "flex";
+      localStorage.removeItem("GATE_VERIFIED_OK");
+      localStorage.removeItem("USER_GSHEET_URL");
+      USER_GSHEET_URL = "";
+      window.hasMasterRegisteredUrl = false;
+      updateAutoProvisionButtonVisibility();
+      document.getElementById("main-app").style.display = "none";
+      document.getElementById("terms-modal").style.display = "none";
+      document.getElementById("access-gate-modal").style.display = "flex";
           setGateStatusMsg("🟡 <b>درخواست شناسه (" + maskSensitiveId(uid) + ") هم‌اکنون در انتظار تایید مدیر سامانه است (PENDING).</b>", "#fbbf24");
           return;
         }
@@ -4703,6 +4707,8 @@
       updateDbBadge(false, isEnFin ? "🔴 Connection error (Open URL in browser & authorize)" : "🔴 خطا در اتصال (لینک را در مرورگر باز و مجوز دهید)", false);
       return false;
     }
+    window.hasMasterRegisteredUrl = true;
+    updateAutoProvisionButtonVisibility();
     if (shouldUpdateMaster && MASTER_GSHEET_URL) {
       try {
         await fetch(MASTER_GSHEET_URL, {
@@ -4900,25 +4906,91 @@
     }
   }
 
+  function updateAutoProvisionButtonVisibility() {
+    const isEnVis = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
+    const provWrap = document.getElementById("auto-provision-wrapper");
+    const wipeWrap = document.getElementById("wipe-db-wrapper");
+    const wipeBtn = document.getElementById("btn-wipe-database");
+    const hasExistingDb = Boolean(window.hasMasterRegisteredUrl || USER_GSHEET_URL);
+    if (provWrap) {
+      provWrap.style.display = hasExistingDb ? "none" : "block";
+    }
+    if (wipeWrap) {
+      wipeWrap.style.display = USER_GSHEET_URL ? "block" : "none";
+    }
+    if (wipeBtn) {
+      wipeBtn.innerText = isEnVis
+        ? "🧹 Wipe Database & Reset All Records"
+        : "🧹 پاکسازی کامل دیتابیس و بازنشانی سوابق";
+    }
+  }
+
+  async function requestWipeFullDatabase() {
+    const isEnWp = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
+    if (!USER_GSHEET_URL) return;
+    const activeOpen = Array.isArray(lastOpenPositions) ? lastOpenPositions.filter(p => p && p.status === "OPEN") : new Array();
+    if (activeOpen.length > 0) {
+      alert(
+        isEnWp
+          ? ("⛔ Cannot wipe database while " + activeOpen.length + " open position(s) are active! Please close all open positions first.")
+          : ("⛔ به دلیل وجود " + activeOpen.length + " پوزیشن باز فعال، امکان پاکسازی دیتابیس وجود ندارد! لطفاً ابتدا تمام پوزیشن‌های باز را ببندید.")
+      );
+      return;
+    }
+    openConfirmActionModal(
+      isEnWp ? "⚠️ Confirm Full Database Wipe" : "⚠️ تایید پاکسازی کامل دیتابیس",
+      isEnWp
+        ? "Are you sure you want to wipe all trade history, missed signals, and strategy audit records from your database and reset the balance to base capital? (Your API keys, Telegram settings, and language preferences will remain preserved)."
+        : "آیا مطمئن هستید که می‌خواهید تمامی سوابق تاریخچه معاملات، اعلان‌های از دست رفته و آمار پایش خودکار را از دیتابیس پاک کرده و موجودی را به سرمایه پایه بازنشانی کنید؟ (تنظیمات صرافی، ربات تلگرام و زبان برنامه حفظ خواهند شد).",
+      async () => {
+        const baseCapW = parseFloat(document.getElementById("base_capital").value) || 100;
+        isSavingSettings = true;
+        lastLocalSaveTs = Date.now();
+        try {
+          await fetch(USER_GSHEET_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain" },
+            redirect: "follow",
+            body: JSON.stringify({ action: "wipe_database_clean", base_capital: baseCapW })
+          });
+          globalTrades = new Array();
+          lastMissedSignals = new Array();
+          lastOpenPositions = new Array();
+          window.latestShadowAudit = { wins: 0, losses: 0, open: new Array() };
+          window._lastTradesSig = "";
+          window._lastMissedSig = "";
+          window._lastOpenPosSig = "";
+          if (lastMarketData) {
+            lastMarketData.wallet_balance = baseCapW;
+            lastMarketData.vault_balance = 0;
+          }
+          document.getElementById("vault-bal").innerText = "0.00 $";
+          refreshWalletDisplay();
+          updateExtraTabs({ trade_history: new Array(), missed_signals: new Object(), open_positions: new Array(), shadow_5m_audit: { wins: 0, losses: 0, open: new Array() } });
+          showSaveToast(isEnWp ? "✅ Database wiped and reset successfully." : "✅ دیتابیس با موفقیت کامل پاکسازی و بازنشانی شد.");
+        } catch (eWp) {
+          alert(isEnWp ? "⚠️ Error wiping database. Please try again." : "⚠️ خطا در پاکسازی دیتابیس. لطفاً دوباره تلاش کنید.");
+        } finally {
+          setTimeout(async () => {
+            isSavingSettings = false;
+            await syncAll();
+          }, 1800);
+        }
+      }
+    );
+  }
+
   async function startGoogleAutoProvision() {
     const isEnProv = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
+    if (window.hasMasterRegisteredUrl || USER_GSHEET_URL) {
+      updateAutoProvisionButtonVisibility();
+      return;
+    }
     try {
       await loadGoogleGsiSdk();
     } catch (e) {}
     if (!window.google || !google.accounts || !google.accounts.oauth2) {
       alert(isEnProv ? "⚠️ Error loading Google service; please check your internet/VPN connection and try again." : "⚠️ خطا در بارگذاری سرویس گوگل؛ لطفاً اتصال اینترنت/VPN را بررسی کرده و دوباره تلاش کنید.");
-      return;
-    }
-    if (GATE_USER_ID) {
-      openConfirmActionModal(
-        isEnProv ? "🔐 Confirm User Account" : "🔐 تایید هویت برای دیتابیس جدید",
-        isEnProv
-          ? ("Create the new database with User ID (<b dir='ltr'>" + GATE_USER_ID + "</b>) and update its address in the administrator sheet?")
-          : ("دیتابیس جدید با شناسه کاربری (<b dir='ltr'>" + GATE_USER_ID + "</b>) ساخته شود و آدرس آن در شیت مدیر بروزرسانی گردد؟"),
-        () => {
-          launchGoogleOAuthProvisionFlow();
-        }
-      );
       return;
     }
     launchGoogleOAuthProvisionFlow();
@@ -6547,6 +6619,7 @@
       renderNewsBox();
       renderPrimaryStats();
       refreshConnectionLayout();
+      updateAutoProvisionButtonVisibility();
       renderAutoProvStatusByLang();
       if (window.latestAllStateSnapshot) updateExtraTabs(window.latestAllStateSnapshot);
       if (window.latestBacktestCache) renderBacktestTableFromCache();
@@ -6561,10 +6634,16 @@
     applyUiLanguage(getCurrentUiLang(), false);
   }
 
+  updateAutoProvisionButtonVisibility();
   purgeStaleBrowserCacheOnBoot().finally(() => {
     checkAccessGateOnBoot();
   });
   setInterval(() => { checkCandleCloseFastTrigger(); syncAll(); }, 4000);
+  setInterval(() => {
+    if (GATE_USER_ID && localStorage.getItem("GATE_VERIFIED_OK") === "1") {
+      verifyAccessFromMaster(GATE_USER_ID, GATE_FULL_NAME, false, true);
+    }
+  }, 30000);
   setInterval(() => fetchCloudNews(false), 180000);
 </script>
 </body>
