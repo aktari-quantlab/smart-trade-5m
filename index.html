@@ -816,8 +816,11 @@
           <div id="auto-provision-status" style="display:none; margin-top:8px; font-size:11px; line-height:1.8; color:#e2e8f0; background:#0f172a; border:1px solid #334155; border-radius:7px; padding:8px;"></div>
         </div>
         <label data-i18n="lbl_webapp_url" style="color:#fbbf24;">آدرس اتصال دیتابیس اختصاصی (Web App URL):</label>
-        <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
-          <input id="custom_db_url" class="ltr" type="text" oninput="onCustomDbUrlInput()" onfocus="this.dataset.userInspecting='1'" onblur="delete this.dataset.userInspecting" placeholder=["https://", "script.google.", "com/macros/s/.../exec"].join("") style="flex:1; min-width:220px; margin-top:0; overflow-x:auto; text-overflow:clip;">
+        <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; align-items:stretch;">
+          <div style="display:flex; flex:1; min-width:220px; gap:4px; align-items:stretch;">
+            <input id="custom_db_url" class="ltr" type="text" oninput="onCustomDbUrlInput()" onfocus="this.dataset.userInspecting='1'" onblur="delete this.dataset.userInspecting" placeholder=["https://", "script.google.", "com/macros/s/.../exec"].join("") style="flex:1; min-width:0; margin-top:0; overflow-x:auto; text-overflow:clip;">
+            <button type="button" id="btn-copy-db-url" onclick="copyCustomDbUrl()" title="کپی آدرس / Copy URL" style="width:36px; flex-shrink:0; padding:0; background:#334155; color:#38bdf8; border:1px solid #475569; border-radius:8px; font-weight:bold; cursor:pointer; font-size:14px; display:inline-flex; align-items:center; justify-content:center;">📋</button>
+          </div>
           <button type="button" id="btn-connect-custom-db" onclick="connectCustomDb()" style="background:#16a34a; color:white; border:none; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer;">🔗 اتصال و ذخیره</button>
           <button type="button" onclick="disconnectCustomDb()" style="background:#dc2626; color:white; border:none; border-radius:8px; padding:9px 10px; font-weight:bold; cursor:pointer;">✖</button>
         </div>
@@ -1795,7 +1798,7 @@
     document.getElementById("confirm-action-msg").innerHTML = translateToastOrModalEn(msgHtml);
     const btnY = document.getElementById("btn-confirm-action-yes");
     const btnN = document.getElementById("btn-confirm-action-no");
-    if (btnY) btnY.innerText = isEnConf ? "✅ Yes, Confirm" : "✅ بله، تایید می‌کنم";
+    if (btnY) btnY.innerText = isEnConf ? "✅ Confirm" : "✅ تایید می‌کنم";
     if (btnN) btnN.innerText = isEnConf ? "❌ Cancel" : "❌ انصراف";
     pendingConfirmCallback = { onYes, onCancel };
     document.getElementById("btn-confirm-action-yes").onclick = async function() {
@@ -4835,38 +4838,46 @@
     tokenClient.requestAccessToken({ prompt: "consent" });
   }
 
+  function copyCustomDbUrl() {
+    const isEnCp = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
+    const inp = document.getElementById("custom_db_url");
+    const val = inp ? inp.value.trim() : "";
+    if (!val) {
+      alert(isEnCp ? "⚠️ No database URL entered to copy." : "⚠️ آدرسی برای کپی کردن وارد نشده است.");
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(() => {
+        showSaveToast(isEnCp ? "📋 Database URL copied!" : "📋 آدرس دیتابیس کپی شد!");
+      }).catch(() => {
+        inp.select();
+        document.execCommand("copy");
+        showSaveToast(isEnCp ? "📋 Database URL copied!" : "📋 آدرس دیتابیس کپی شد!");
+      });
+    } else {
+      inp.select();
+      document.execCommand("copy");
+      showSaveToast(isEnCp ? "📋 Database URL copied!" : "📋 آدرس دیتابیس کپی شد!");
+    }
+  }
+
   async function startGoogleAutoProvision() {
+    const isEnProv = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     try {
       await loadGoogleGsiSdk();
     } catch (e) {}
     if (!window.google || !google.accounts || !google.accounts.oauth2) {
-      alert("⚠️ خطا در بارگذاری سرویس گوگل؛ لطفاً اتصال اینترنت/VPN را بررسی کرده و دوباره تلاش کنید.");
+      alert(isEnProv ? "⚠️ Error loading Google service; please check your internet/VPN connection and try again." : "⚠️ خطا در بارگذاری سرویس گوگل؛ لطفاً اتصال اینترنت/VPN را بررسی کرده و دوباره تلاش کنید.");
       return;
     }
-    const isEnProv = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     if (GATE_USER_ID) {
       openConfirmActionModal(
-        isEnProv ? "🔐 Confirm User Account for New Database" : "🔐 تایید هویت حساب کاربری برای دیتابیس جدید",
+        isEnProv ? "🔐 Confirm User Account" : "🔐 تایید هویت برای دیتابیس جدید",
         isEnProv
-          ? ("Do you want to create the new database under your active User ID (<b dir='ltr'>" + GATE_USER_ID + "</b>) and update its database link in the administrator sheet?<br/><span style='color:#94a3b8; font-size:11px;'>• Click <b>Yes, Confirm</b> to create & link to this account.<br/>• Click <b>Cancel</b> to return to the Authentication screen and register a new User ID & Password (requires admin approval).</span>")
-          : ("آیا می‌خواهید دیتابیس جدید با شناسه کاربری و گذرواژه فعال فعلی شما (<b dir='ltr'>" + GATE_USER_ID + "</b>) ساخته شود و آدرس آن در شیت مدیر به‌روزرسانی گردد؟<br/><span style='color:#94a3b8; font-size:11px;'>• با زدن <b>بله، تایید می‌کنم</b>، دیتابیس برای همین شناسه ساخته و متصل می‌شود.<br/>• با زدن <b>انصراف</b>، به صفحه احراز هویت برمی‌گردید تا با شناسه و گذرواژه جدید وارد شوید (نیازمند تایید مجدد مدیر).</span>"),
+          ? ("Create the new database with User ID (<b dir='ltr'>" + GATE_USER_ID + "</b>) and update its address in the administrator sheet?")
+          : ("دیتابیس جدید با شناسه کاربری (<b dir='ltr'>" + GATE_USER_ID + "</b>) ساخته شود و آدرس آن در شیت مدیر بروزرسانی گردد؟"),
         () => {
           launchGoogleOAuthProvisionFlow();
-        },
-        () => {
-          openConfirmActionModal(
-            isEnProv ? "🔄 Switch to New User Account" : "🔄 انتقال به صفحه احراز هویت جدید",
-            isEnProv
-              ? "You will now be redirected to the Authentication gate to enter a new User ID and Password. Note that a newly registered account will remain in PENDING status until approved by the administrator."
-              : "اکنون به پنجره احراز هویت منتقل می‌شوید تا شناسه کاربری و گذرواژه جدید خود را ثبت کنید. توجه داشته باشید که پس از ثبت مشخصات جدید، دسترسی شما تا زمان تایید مدیر در وضعیت انتظار (PENDING) باقی خواهد ماند.",
-            () => {
-              disconnectCustomDb();
-              resetAccessGate();
-              document.getElementById("main-app").style.display = "none";
-              document.getElementById("terms-modal").style.display = "none";
-              document.getElementById("access-gate-modal").style.display = "flex";
-            }
-          );
         }
       );
       return;
@@ -4875,20 +4886,33 @@
   }
 
   async function runGoogleAutoProvisionPipeline(accessToken) {
+    const isEnPipe = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     const btn = document.getElementById("btn-auto-provision-google");
     if (btn) { btn.disabled = true; btn.style.opacity = "0.65"; }
     const authHdr = { "Authorization": "Bearer " + accessToken, "Content-Type": "application/json" };
 
     try {
-      setAutoProvStatus("⏳ <b>مرحله ۱ از ۴:</b> در حال دریافت پوسته امن ارتباطی از سرور مرکزی...", "#38bdf8");
+      setAutoProvStatus(
+        isEnPipe
+          ? "⏳ <b>Step 1 of 4:</b> Fetching secure bridge package from central server..."
+          : "⏳ <b>مرحله ۱ از ۴:</b> در حال دریافت پوسته امن ارتباطی از سرور مرکزی...",
+        "#38bdf8"
+      );
       const sepMst = MASTER_GSHEET_URL.includes("?") ? "&" : "?";
       const cfBridgeUrl = MASTER_GSHEET_URL + sepMst + "action=get_user_bridge_code&_t=" + Date.now();
       const rCode = await fetch(cfBridgeUrl, { cache: "no-store", redirect: "follow" });
       const jCode = await rCode.json();
-      if (!rCode.ok || !jCode.ok || !jCode.code_gs) throw new Error("خطا در دریافت پوسته امن از سرور کلودفلر.");
+      if (!rCode.ok || !jCode.ok || !jCode.code_gs) {
+        throw new Error(isEnPipe ? "Failed to fetch secure bridge code from server." : "خطا در دریافت پوسته امن از سرور مرکزی.");
+      }
       const codeGsSource = jCode.code_gs;
 
-      setAutoProvStatus("⏳ <b>مرحله ۲ از ۴:</b> در حال ساخت فایل Google Sheet اختصاصی در گوگل درایو شما...", "#38bdf8");
+      setAutoProvStatus(
+        isEnPipe
+          ? "⏳ <b>Step 2 of 4:</b> Creating private Google Sheet in your Google Drive..."
+          : "⏳ <b>مرحله ۲ از ۴:</b> در حال ساخت فایل Google Sheet اختصاصی در گوگل درایو شما...",
+        "#38bdf8"
+      );
       const driveUrl = ["https://", "www.googleapis.", "com/drive/v3/files"].join("");
       const rSheet = await fetch(driveUrl, {
         method: "POST",
@@ -4899,11 +4923,18 @@
         })
       });
       const jSheet = await rSheet.json();
-      if (!rSheet.ok || !jSheet.id) throw new Error(jSheet.error?.message || "خطا در ساخت گوگل شیت");
+      if (!rSheet.ok || !jSheet.id) {
+        throw new Error(jSheet.error?.message || (isEnPipe ? "Failed to create Google Sheet" : "خطا در ساخت گوگل شیت"));
+      }
       const sheetId = jSheet.id;
       const sheetLink = ["https://", "docs.google.", "com/spreadsheets/d/", sheetId].join("");
 
-      setAutoProvStatus("⏳ <b>مرحله ۳ از ۴:</b> در حال ساخت پروژه Apps Script و تزریق کدها...", "#38bdf8");
+      setAutoProvStatus(
+        isEnPipe
+          ? "⏳ <b>Step 3 of 4:</b> Creating Apps Script project & injecting bridge code..."
+          : "⏳ <b>مرحله ۳ از ۴:</b> در حال ساخت پروژه Apps Script و تزریق کدها...",
+        "#38bdf8"
+      );
       const scriptApiBase = ["https://", "script.googleapis.", "com/v1/projects"].join("");
       const rProj = await fetch(scriptApiBase, {
         method: "POST",
@@ -4915,9 +4946,13 @@
         const errMsg = String(jProj.error?.message || "");
         if (errMsg.toLowerCase().includes("not enabled") || errMsg.toLowerCase().includes("user has not enabled")) {
           const settingsUrl = ["https://", "script.google.", "com/home/usersettings"].join("");
-          throw new Error("گزینه Google Apps Script API در تنظیمات اکانت گوگل شما خاموش است! ابتدا وارد لینک <a href='" + settingsUrl + "' target='_blank' style='color:#fbbf24; text-decoration:underline;'>تنظیمات Apps Script</a> شوید، آن را ON کنید و دوباره دکمه ساخت خودکار را بزنید.");
+          throw new Error(
+            isEnPipe
+              ? ("Google Apps Script API is disabled in your Google account! Open <a href='" + settingsUrl + "' target='_blank' style='color:#fbbf24; text-decoration:underline;'>Apps Script Settings</a>, turn it ON, and try again.")
+              : ("گزینه Google Apps Script API در تنظیمات اکانت گوگل شما خاموش است! ابتدا وارد لینک <a href='" + settingsUrl + "' target='_blank' style='color:#fbbf24; text-decoration:underline;'>تنظیمات Apps Script</a> شوید، آن را ON کنید و دوباره دکمه ساخت خودکار را بزنید.")
+          );
         }
-        throw new Error(errMsg || "خطا در ایجاد پروژه اسکریپت");
+        throw new Error(errMsg || (isEnPipe ? "Failed to create script project" : "خطا در ایجاد پروژه اسکریپت"));
       }
       const scriptId = jProj.scriptId;
 
@@ -4939,9 +4974,14 @@
           ]
         })
       });
-      if (!rPut.ok) throw new Error("خطا در تزریق کد به پروژه اسکریپت");
+      if (!rPut.ok) throw new Error(isEnPipe ? "Failed to inject script code" : "خطا در تزریق کد به پروژه اسکریپت");
 
-      setAutoProvStatus("⏳ <b>مرحله ۴ از ۴:</b> در حال انتشار نسخه Web App و اتصال خودکار به برنامه...", "#38bdf8");
+      setAutoProvStatus(
+        isEnPipe
+          ? "⏳ <b>Step 4 of 4:</b> Deploying Web App & connecting automatically..."
+          : "⏳ <b>مرحله ۴ از ۴:</b> در حال انتشار نسخه Web App و اتصال خودکار به برنامه...",
+        "#38bdf8"
+      );
       const rVer = await fetch(`${scriptApiBase}/${scriptId}/versions`, {
         method: "POST",
         headers: authHdr,
@@ -4956,7 +4996,7 @@
         body: JSON.stringify({ versionNumber: verNum, manifestFileName: "appsscript", description: "Trade5M Live WebApp" })
       });
       const jDep = await rDep.json();
-      if (!rDep.ok) throw new Error(jDep.error?.message || "خطا در انتشار Web App");
+      if (!rDep.ok) throw new Error(jDep.error?.message || (isEnPipe ? "Failed to deploy Web App" : "خطا در انتشار Web App"));
 
       let webAppUrl = "";
       if (Array.isArray(jDep.entryPoints)) {
@@ -4966,28 +5006,32 @@
       if (!webAppUrl && jDep.deploymentId) {
         webAppUrl = ["https://", "script.google.", "com/macros/s/", jDep.deploymentId, "/exec"].join("");
       }
-      if (!webAppUrl) throw new Error("آدرس Web App دریافت نشد.");
+      if (!webAppUrl) throw new Error(isEnPipe ? "Web App URL was not returned." : "آدرس Web App دریافت نشد.");
 
       settingsLoaded = false;
-      document.getElementById("custom_db_url").value = webAppUrl;
-      updateDbBadge(false, "🟡 در انتظار تایید مجوز گوگل...", false);
+      const dbUrlInput = document.getElementById("custom_db_url");
+      if (dbUrlInput) dbUrlInput.value = webAppUrl;
+      setConnectDbButtonDisabled(false);
+      updateDbBadge(false, isEnPipe ? "🟡 Awaiting Google permission..." : "🟡 در انتظار تایید مجوز گوگل...", false);
       setAutoProvStatus(
-        "✅ <b>دیتابیس و موتور هوشمند شما با موفقیت ساخته شد!</b><br/>" +
-        "⚠️ <b>فقط یک گام نهایی (تایید مجوز اجرا توسط گوگل):</b><br/>" +
-        "روی دکمه سبز زیر بزنید، در صفحه گوگل روی <b>Review Permissions &gt; Allow</b> کلیک کنید و به برنامه برگردید (اتصال به‌صورت خودکار تکمیل می‌شود):<br/>" +
-        "<a href='" + webAppUrl + "' target='_blank' style='display:block; text-align:center; margin:8px 0; padding:9px; background:#16a34a; color:#ffffff; border-radius:8px; font-weight:bold; text-decoration:none;'>🔓 تایید مجوز و فعال‌سازی نهایی دیتابیس</a>" +
-        "📄 <b>فایل شیت در درایو:</b> <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>مشاهده Google Sheet</a><br/>" +
-        "🔗 <b>آدرس اتصال Web App:</b>" +
-        "<div style='display:flex; gap:5px; margin-top:4px; align-items:center;'>" +
-          "<input type='text' readonly value='" + webAppUrl + "' class='ltr' style='flex:1; font-size:10.5px; padding:5px; margin:0; background:#1e293b; color:#38bdf8;'>" +
-          "<button type='button' onclick=\"navigator.clipboard.writeText('" + webAppUrl + "'); showSaveToast('📋 لینک Web App کپی شد!');\" style='background:#0284c7; color:white; border:none; border-radius:6px; padding:6px 10px; font-size:11px; font-weight:bold; cursor:pointer;'>📋 کپی</button>" +
-        "</div>",
+        isEnPipe
+          ? ("✅ <b>Your private database has been created and placed in the connection field above!</b><br/>" +
+             "⚠️ <b>One final step (Google execution authorization):</b><br/>" +
+             "Click the green button below, select <b>Review Permissions &gt; Allow</b> on the Google page, and return here (connection & master sheet update will complete automatically):<br/>" +
+             "<a href='" + webAppUrl + "' target='_blank' style='display:block; text-align:center; margin:8px 0; padding:9px; background:#16a34a; color:#ffffff; border-radius:8px; font-weight:bold; text-decoration:none;'>🔓 Authorize & Activate New Database</a>" +
+             "📄 <b>Google Sheet in Drive:</b> <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>Open Google Sheet</a>")
+          : ("✅ <b>دیتابیس اختصاصی شما با موفقیت ساخته شد و در کادر آدرس بالا قرار گرفت!</b><br/>" +
+             "⚠️ <b>فقط یک گام نهایی (تایید مجوز اجرا توسط گوگل):</b><br/>" +
+             "روی دکمه سبز زیر بزنید، در صفحه گوگل روی <b>Review Permissions &gt; Allow</b> کلیک کنید و به برنامه برگردید (اتصال و به‌روزرسانی شیت مدیر به‌صورت خودکار تکمیل می‌شود):<br/>" +
+             "<a href='" + webAppUrl + "' target='_blank' style='display:block; text-align:center; margin:8px 0; padding:9px; background:#16a34a; color:#ffffff; border-radius:8px; font-weight:bold; text-decoration:none;'>🔓 تایید مجوز و فعال‌سازی نهایی دیتابیس</a>" +
+             "📄 <b>فایل شیت در درایو:</b> <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>مشاهده Google Sheet</a>"),
         "#fbbf24"
       );
 
       let pollTries = 0;
       const verifyAndFinalizeNewDb = async () => {
         if (window._autoPollDone) return;
+        const isEnNowPoll = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
         try {
           const testR = await fetch(webAppUrl + "?mask_secrets=1&_t=" + Date.now(), { redirect: "follow" });
           if (testR.ok) {
@@ -4996,11 +5040,15 @@
               window._autoPollDone = true;
               clearInterval(autoCheckTimer);
               window.removeEventListener("focus", verifyAndFinalizeNewDb);
-              document.getElementById("custom_db_url").value = webAppUrl;
-              await connectCustomDb();
+              const inpFinal = document.getElementById("custom_db_url");
+              if (inpFinal) inpFinal.value = webAppUrl;
+              await finalizeCustomDbConnection(webAppUrl, true);
               setAutoProvStatus(
-                "🟢 <b>اتصال دیتابیس اختصاصی شما با موفقیت برقرار و در سیستم ثبت شد!</b><br/>" +
-                "📄 <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>مشاهده Google Sheet در درایو</a>",
+                isEnNowPoll
+                  ? ("🟢 <b>Your new database is connected and updated in the administrator sheet!</b><br/>" +
+                     "📄 <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>Open Google Sheet in Drive</a>")
+                  : ("🟢 <b>اتصال دیتابیس جدید شما با موفقیت برقرار و در شیت مدیر به‌روزرسانی شد!</b><br/>" +
+                     "📄 <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>مشاهده Google Sheet در درایو</a>"),
                 "#22c55e"
               );
             }
@@ -5015,7 +5063,10 @@
         verifyAndFinalizeNewDb();
       }, 2500);
     } catch (err) {
-      setAutoProvStatus("🔴 <b>خطا در ساخت خودکار:</b> " + (err.message || String(err)), "#ef4444");
+      setAutoProvStatus(
+        (isEnPipe ? "🔴 <b>Auto-creation error:</b> " : "🔴 <b>خطا در ساخت خودکار:</b> ") + (err.message || String(err)),
+        "#ef4444"
+      );
     } finally {
       if (btn) { btn.disabled = false; btn.style.opacity = "1"; }
     }
