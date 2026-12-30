@@ -1325,10 +1325,16 @@
     const hasOpenAuto5Pos = Array.isArray(lastOpenPositions) && lastOpenPositions.some(p => p && p.status === "OPEN" && (p.source_type === "AUTO_5" || !p.source_type));
     const isAuto5AlreadyRunning = (lastSetStart.auto_5_active === true) || hasOpenAuto5Pos;
     if (!isMulti && isAuto && isAuto5AlreadyRunning) {
-      let warnHtml = "<div style='background:#451a03; border:1.5px solid #f59e0b; border-radius:8px; padding:14px; color:#fde68a; line-height:1.9; text-align:center;'>" +
-        "<b>⚠️ این بازار هم‌اکنون در سبد هوشمند ۵ بازاری فعال است!</b><br/>" +
-        "بازار انتخابی شما (<b>" + symTxt + "</b>) به صورت اتوماتیک جزئی از <b>معاملات ۵ بازاری</b> است که از قبل باز و فعال می‌باشد؛ بنابراین هیچ اقدام جدیدی برای شروع مجدد آن انجام نشد." +
-      "</div>";
+      const isEnStWarn = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
+      let warnHtml = isEnStWarn
+        ? ("<div style='background:#451a03; border:1.5px solid #f59e0b; border-radius:8px; padding:14px; color:#fde68a; line-height:1.9; text-align:center;'>" +
+           "<b>⚠️ This market is already active in the Smart 5-Market Portfolio!</b><br/>" +
+           "Your selected market (<b>" + symTxt + "</b>) is automatically included in the active <b>5-Market Portfolio</b>; no new action was taken to restart it." +
+           "</div>")
+        : ("<div style='background:#451a03; border:1.5px solid #f59e0b; border-radius:8px; padding:14px; color:#fde68a; line-height:1.9; text-align:center;'>" +
+           "<b>⚠️ این بازار هم‌اکنون در سبد هوشمند ۵ بازاری فعال است!</b><br/>" +
+           "بازار انتخابی شما (<b>" + symTxt + "</b>) به صورت اتوماتیک جزئی از <b>معاملات ۵ بازاری</b> است که از قبل باز و فعال می‌باشد؛ بنابراین هیچ اقدام جدیدی برای شروع مجدد آن انجام نشد." +
+           "</div>");
       if (btnStart) {
         btnStart.disabled = true;
         btnStart.style.opacity = "0.45";
@@ -1793,10 +1799,13 @@
   }
 
   function onModalScopeStopAttempt(scopeKey, labelFa, selectEl) {
+    const isEnStop = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     if (selectEl.value === "false") {
       openConfirmActionModal(
-        "⚠️ تایید توقف معاملات خودکار (" + labelFa + ")",
-        "آیا مطمئن هستید که می‌خواهید معاملات خودکار <b>" + labelFa + "</b> را از این لحظه به بعد خاموش کنید؟ (پوزیشن‌های باز فعلی تا زمان بستن دستی یا رسیدن به حد سود/ضرر باز می‌مانند).",
+        isEnStop ? ("⚠️ Confirm Stopping Auto-Trading (" + labelFa + ")") : ("⚠️ تایید توقف معاملات خودکار (" + labelFa + ")"),
+        isEnStop
+          ? ("Are you sure you want to turn off auto-trading for <b>" + labelFa + "</b> from now on? (Existing open positions will remain open until closed manually or hitting SL/TP).")
+          : ("آیا مطمئن هستید که می‌خواهید معاملات خودکار <b>" + labelFa + "</b> را از این لحظه به بعد خاموش کنید؟ (پوزیشن‌های باز فعلی تا زمان بستن دستی یا رسیدن به حد سود/ضرر باز می‌مانند)."),
         async () => {
           if (scopeKey === "AUTO_5") {
             const curS = document.getElementById("symbol").value;
@@ -2141,12 +2150,17 @@
   });
 
   async function executeSimReset(clearHistory) {
+    const isEnSim = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     const m = document.getElementById("sim-reset-menu");
     if (m) m.style.display = "none";
     const baseCap = parseFloat(document.getElementById("base_capital").value) || 100;
-    const msg = clearHistory
-      ? ("آیا مطمئن هستید که می‌خواهید موجودی شبیه‌ساز را به <b>" + baseCap + " $</b> بازنشانی کرده و <b>کل تاریخچه معاملات و صندوق امن</b> را حذف کنید؟")
-      : ("آیا مطمئن هستید که می‌خواهید فقط موجودی شبیه‌ساز و صندوق امن را به <b>" + baseCap + " $</b> بازنشانی کنید (بدون حذف تاریخچه معاملات)؟");
+    const msg = isEnSim
+      ? (clearHistory
+          ? ("Are you sure you want to reset the simulator balance to <b>" + baseCap + " $</b> and delete the <b>entire trade history & Safe Vault</b>?")
+          : ("Are you sure you want to reset only the simulator balance & Safe Vault to <b>" + baseCap + " $</b> (without deleting trade history)?"))
+      : (clearHistory
+          ? ("آیا مطمئن هستید که می‌خواهید موجودی شبیه‌ساز را به <b>" + baseCap + " $</b> بازنشانی کرده و <b>کل تاریخچه معاملات و صندوق امن</b> را حذف کنید؟")
+          : ("آیا مطمئن هستید که می‌خواهید فقط موجودی شبیه‌ساز و صندوق امن را به <b>" + baseCap + " $</b> بازنشانی کنید (بدون حذف تاریخچه معاملات)؟"));
 
     openConfirmActionModal("⚠️ تایید ریست شبیه‌ساز ابری", msg, async () => {
       isSavingSettings = true;
@@ -2776,9 +2790,14 @@
     const lastSetChk = window.latestFullSettings || new Object();
     const hasOpenA5 = Array.isArray(lastOpenPositions) && lastOpenPositions.some(p => p && p.status === "OPEN" && (p.source_type === "AUTO_5" || !p.source_type));
     if (!isExploreMode && !isMulti && isAuto && (lastSetChk.auto_5_active === true || hasOpenA5)) {
+      const isEnA5Warn = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
       document.getElementById("auto").value = "false";
       enforceAllRules();
-      alert("⚠️ این بازار هم‌اکنون به صورت اتوماتیک جزئی از سبد هوشمند ۵ بازاری است که فعال می‌باشد؛ نیازی به روشن کردن معامله خودکار تک‌بازار نیست.");
+      alert(
+        isEnA5Warn
+          ? "⚠️ This market is already active as part of the Smart 5-Market Portfolio; no need to enable single-market auto-trading."
+          : "⚠️ این بازار هم‌اکنون به صورت اتوماتیک جزئی از سبد هوشمند ۵ بازاری است که فعال می‌باشد؛ نیازی به روشن کردن معامله خودکار تک‌بازار نیست."
+      );
       return;
     }
     if (isAuto) {
@@ -3031,6 +3050,7 @@
     const hasRed = items.some(x => x.severity === "HIGH" || x.level === "RED");
     const yellowCount = items.filter(x => x.severity === "MEDIUM" || x.level === "YELLOW").length;
 
+    const isEnEta = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     const activeImpactItems = items.filter(x => x.severity === "HIGH" || x.level === "RED" || x.severity === "MEDIUM" || x.level === "YELLOW");
     const maxExpMs = activeImpactItems.reduce((mx, x) => Math.max(mx, Number(x.expires_at || 0)), 0);
     const remHours = maxExpMs > nowTsNews ? Math.max(1, Math.ceil((maxExpMs - nowTsNews) / 3600000)) : 0;
@@ -3041,25 +3061,43 @@
     const clientWknd = (uDay === 6) || (uDay === 5 && uHr >= 22) || (uDay === 0 && uHr < 22);
     const isTradClosedNow = (scope !== "BTC") && (Boolean(calInfo.tradClosed) || (scope === "USDJPY" && Boolean(calInfo.jpyClosed)) || clientWknd);
     const holDays = isTradClosedNow ? Math.max(1, Number(calInfo.holidayDaysCount || (uDay === 0 ? 1 : 2))) : 0;
-    const basePostOpenHrs = hasRed ? 6 : 4;
-    const holidaySuffix = isTradClosedNow ? (" (" + basePostOpenHrs + " ساعت پس از " + holDays + " روز تعطیلی)") : "";
+
+    const formatSmartCalmDuration = (totHrs, holidayDays) => {
+      const hSafe = Math.max(1, Number(totHrs || 1));
+      const dPart = Math.floor(hSafe / 24);
+      const hPart = hSafe % 24;
+      const hNumDisp = isEnEta ? String(hPart) : toFaDigitsStr(hPart);
+      if (holidayDays > 0) {
+        const postH = hPart > 0 ? hPart : (hasRed ? 6 : 4);
+        const postHDisp = isEnEta ? String(postH) : toFaDigitsStr(postH);
+        return isEnEta
+          ? `${holidayDays}d Holiday + ${postHDisp}h`
+          : `${holidayDays}d تعطیلی + ${postHDisp} ساعت`;
+      }
+      if (dPart >= 1) {
+        if (hPart === 0) return `${dPart}d`;
+        return isEnEta ? `${dPart}d + ${hNumDisp}h` : `${dPart}d + ${hNumDisp} ساعت`;
+      }
+      const singleHDisp = isEnEta ? String(hSafe) : toFaDigitsStr(hSafe);
+      return isEnEta ? `${singleHDisp}h` : `${singleHDisp} ساعت`;
+    };
 
     if (hasRed) {
       shEl.innerText = L("shield_danger");
       shEl.style.color = "#f87171";
-      etaEl.innerHTML = isTradClosedNow
-        ? (`<span style="unicode-bidi:isolate;">${L("eta_holiday_fmt", { h: basePostOpenHrs, d: holDays })}</span>`)
-        : (remHours > 0 ? L("eta_hours_fmt", { h: remHours }) : (scope === "BTC" ? "4–8h" : "12–24h"));
+      const effHRed = remHours > 0 ? remHours : (scope === "BTC" ? 6 : 12);
+      etaEl.innerHTML = `<bdi dir="${isEnEta ? "ltr" : "rtl"}">${formatSmartCalmDuration(effHRed, holDays)}</bdi>`;
     } else if (yellowCount > 0) {
       shEl.innerText = L("shield_caution");
       shEl.style.color = "#fde047";
-      etaEl.innerHTML = isTradClosedNow
-        ? (`<span style="unicode-bidi:isolate;">${L("eta_holiday_fmt", { h: basePostOpenHrs, d: holDays })}</span>`)
-        : (remHours > 0 ? L("eta_hours_fmt", { h: remHours }) : (scope === "BTC" ? "2–6h" : "6–18h"));
+      const effHYel = remHours > 0 ? remHours : (scope === "BTC" ? 4 : 8);
+      etaEl.innerHTML = `<bdi dir="${isEnEta ? "ltr" : "rtl"}">${formatSmartCalmDuration(effHYel, holDays)}</bdi>`;
     } else {
       shEl.innerText = L("shield_normal");
       shEl.style.color = "#4ade80";
-      etaEl.innerText = isTradClosedNow ? L("eta_closed_fmt", { d: holDays }) : L("eta_stable");
+      etaEl.innerHTML = isTradClosedNow
+        ? `<bdi dir="${isEnEta ? "ltr" : "rtl"}">${isEnEta ? (holDays + "d Holiday") : (holDays + "d تعطیلی")}</bdi>`
+        : L("eta_stable");
     }
 
     window.persistedMarketNews = window.persistedMarketNews || new Object();
@@ -3111,20 +3149,14 @@
 
       const tSpan = document.createElement("span");
       tSpan.style.cssText = "color:#f8fafc; flex:1; min-width:210px; transition:opacity 0.2s ease;";
-      const enText = it.title_en || it.title_fa || "";
+      const enText = it.title_en || "";
+      const faTextReady = (it.title_fa && /[\u0600-\u06FF]/.test(it.title_fa)) ? refineFinancialPersian(it.title_fa) : "";
       const curLangN = (typeof getCurrentUiLang === "function") ? getCurrentUiLang() : "fa";
       if (curLangN === "en") {
-        tSpan.textContent = enText;
-      } else if (curLangN === "fa") {
-        const cachedFa = getCachedFaTranslation(enText, it.title_fa);
-        tSpan.textContent = cachedFa;
-        if (cachedFa === enText && /[a-zA-Z]{4,}/.test(enText)) {
-          tSpan.style.opacity = "0.75";
-          translateNewsInBrowser(enText, tSpan).finally(() => { tSpan.style.opacity = "1"; });
-        }
+        tSpan.textContent = enText || faTextReady;
       } else {
-        tSpan.textContent = enText;
-        translateNewsInBrowser(enText, tSpan);
+        if (!faTextReady) return;
+        tSpan.textContent = faTextReady;
       }
       row.appendChild(tSpan);
 
@@ -5427,9 +5459,10 @@
 
   async function deleteSelectedMissed() {
     if (!USER_GSHEET_URL) return;
+    const isEnDelM = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     const selectedIds = Array.from(document.querySelectorAll(".chk-missed-row:checked")).map(cb => cb.value);
     if (!selectedIds.length) {
-      alert("⚠️ لطفاً ابتدا تیک پوزیشن(های) مورد نظر برای حذف را بزنید.");
+      alert(isEnDelM ? "⚠️ Please check at least one signal to delete first." : "⚠️ لطفاً ابتدا تیک پوزیشن(های) مورد نظر برای حذف را بزنید.");
       return;
     }
     const totalRows = document.querySelectorAll(".chk-missed-row").length;
@@ -5464,9 +5497,10 @@
 
   async function deleteSelectedTrades() {
     if (!USER_GSHEET_URL) return;
+    const isEnDelT = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     const selectedKeys = Array.from(document.querySelectorAll(".chk-trade-row:checked")).map(cb => cb.value);
     if (!selectedKeys.length) {
-      alert("⚠️ لطفاً ابتدا تیک ردیف(های) مورد نظر در تاریخچه را برای حذف بزنید.");
+      alert(isEnDelT ? "⚠️ Please check at least one trade row in history to delete first." : "⚠️ لطفاً ابتدا تیک ردیف(های) مورد نظر در تاریخچه را برای حذف بزنید.");
       return;
     }
     const totalRows = document.querySelectorAll(".chk-trade-row").length;
@@ -5515,8 +5549,9 @@
   }
 
   function exportExcel() {
+    const isEnExl = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     if (!globalTrades.length) {
-      alert("⚠️ هنوز معامله‌ای برای خروجی اکسل ثبت نشده است.");
+      alert(isEnExl ? "⚠️ No trades recorded yet to export to Excel." : "⚠️ هنوز معامله‌ای برای خروجی اکسل ثبت نشده است.");
       return;
     }
     const calcDuration = (tOpen, tClose) => {
@@ -6756,8 +6791,21 @@
     if (dd && dd.style.display === "block") dd.style.display = "none";
   });
 
+  function syncStaticBiLangLabels(code) {
+    const isEnSwitch = (code === "en");
+    const a5TfLbl = document.getElementById("auto5-tf-title-lbl");
+    const a5LevLbl = document.getElementById("auto5-lev-title-lbl");
+    const rBalBtn = document.getElementById("btn-sim-reset-bal-only");
+    const rAllBtn = document.getElementById("btn-sim-reset-all");
+    if (a5TfLbl) a5TfLbl.innerText = isEnSwitch ? "⏱️ Locked Timeframes in 5-Market Auto Portfolio (Strategy Verified):" : "⏱️ تایم‌فریم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری (مطابق استراتژی تاییدشده):";
+    if (a5LevLbl) a5LevLbl.innerText = isEnSwitch ? "⚖️ Locked Leverages in 5-Market Auto Portfolio:" : "⚖️ اهرم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری:";
+    if (rBalBtn) rBalBtn.innerText = isEnSwitch ? "💵 Reset Balance Only (To Base Capital)" : "💵 فقط ریست موجودی (به سرمایه پایه)";
+    if (rAllBtn) rAllBtn.innerText = isEnSwitch ? "🗑️ Reset Balance & Clear Previous Trade History" : "🗑️ ریست موجودی و حذف تاریخچه معاملات قبلی";
+  }
+
   if (typeof applyUiLanguage === "function" && typeof getCurrentUiLang === "function") {
     applyUiLanguage(getCurrentUiLang(), false);
+    syncStaticBiLangLabels(getCurrentUiLang());
   }
 
   updateAutoProvisionButtonVisibility();
