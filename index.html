@@ -2125,7 +2125,7 @@
   function switchSysSubTab(idx) {
     const safeIdx = (idx === 1) ? 1 : 0;
     document.querySelectorAll(".sys-subtab-btn").forEach((b, i) => b.classList.toggle("active", i === safeIdx));
-    [0, 1].forEach(i => {
+    new Array(0, 1).forEach(i => {
       const p = document.getElementById("sys-subpanel-" + i);
       if (p) p.style.display = (i === safeIdx) ? "block" : "none";
     });
