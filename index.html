@@ -1390,8 +1390,7 @@
     const strip = document.getElementById("active-auto-monitor-strip");
     const txtEl = document.getElementById("active-auto-monitor-text");
     const s = window.latestFullSettings || new Object();
-    const activePos = Array.isArray(lastOpenPositions) ? lastOpenPositions.filter(p => p && p.status === "OPEN") : new Array();
-    const isAuto5On = (s.auto_5_active === true) || pendingTradeLocks.auto5 || activePos.some(p => p.source_type === "AUTO_5");
+    const isAuto5On = (s.auto_5_active === true) || pendingTradeLocks.auto5;
 
     const singleMap = s.single_auto_map || new Object();
     const mktDefs = new Array(
@@ -1401,10 +1400,9 @@
       { key: "SP500", lbl: "📈 S&P 500" },
       { key: "USDJPY", lbl: "💱 USD/JPY" }
     );
-    const activeSingles = mktDefs.filter(m =>
+    const activeSingles = isAuto5On ? new Array() : mktDefs.filter(m =>
       Boolean(singleMap[m.key]) ||
-      Boolean(pendingTradeLocks.singles[m.key]) ||
-      activePos.some(p => p.source_type === ("AUTO_SINGLE_" + m.key))
+      Boolean(pendingTradeLocks.singles[m.key])
     );
 
     mktDefs.forEach(m => {
@@ -1482,11 +1480,10 @@
     }
 
     const lastSetStart = window.latestFullSettings || new Object();
-    const hasOpenAuto5Pos = Array.isArray(lastOpenPositions) && lastOpenPositions.some(p => p && p.status === "OPEN" && p.source_type === "AUTO_5");
-    const isAuto5AlreadyRunning = (lastSetStart.auto_5_active === true) || pendingTradeLocks.auto5 || hasOpenAuto5Pos;
+    const isAuto5AlreadyRunning = (lastSetStart.auto_5_active === true) || pendingTradeLocks.auto5;
     const singleMapStart = lastSetStart.single_auto_map || new Object();
     const targetAssetStart = getTargetAssetFromMode(symVal);
-    const isSingleAlreadyRunning = !isMulti && isAuto && (Boolean(singleMapStart[targetAssetStart]) || Boolean(pendingTradeLocks.singles[targetAssetStart]) || (Array.isArray(lastOpenPositions) && lastOpenPositions.some(p => p && p.status === "OPEN" && p.source_type === ("AUTO_SINGLE_" + targetAssetStart))));
+    const isSingleAlreadyRunning = !isMulti && isAuto && (Boolean(singleMapStart[targetAssetStart]) || Boolean(pendingTradeLocks.singles[targetAssetStart]));
 
     if (isAuto && isAuto5AlreadyRunning) {
       const warnTitle = isMulti ? L("already_active_auto5_title") : L("already_active_single_title");
@@ -1749,7 +1746,9 @@
     window.latestFullSettings = window.latestFullSettings || new Object();
     if (isMulti) {
       pendingTradeLocks.auto5 = true;
+      pendingTradeLocks.singles = new Object();
       window.latestFullSettings.auto_5_active = true;
+      window.latestFullSettings.single_auto_map = new Object();
     } else {
       const aKeyLock = getTargetAssetFromMode(sym);
       pendingTradeLocks.singles[aKeyLock] = true;
@@ -1808,6 +1807,7 @@
       window.latestFullSettings = window.latestFullSettings || new Object();
       if (isMulti) {
         window.latestFullSettings.auto_5_active = true;
+        window.latestFullSettings.single_auto_map = new Object();
       } else {
         window.latestFullSettings.single_auto_map = window.latestFullSettings.single_auto_map || new Object();
         window.latestFullSettings.single_auto_map[getTargetAssetFromMode(sym)] = true;
@@ -1904,19 +1904,22 @@
 
     const lastSet = window.latestFullSettings || new Object();
 
-    // بخش ۱: سبد هوشمند ۵ بازاری (فقط زمانی که کاربر آن را شروع کرده یا پوزیشن باز ۵ بازاری داشته باشد)
+    // بخش ۱: سبد هوشمند ۵ بازاری (تفکیک پایش روشن از پوزیشن‌های باز باقیمانده پس از توقف)
     const auto5Positions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === "AUTO_5");
-    const auto5Active = (lastSet.auto_5_active === true) || pendingTradeLocks.auto5 || (auto5Positions.length > 0);
+    const isAuto5Monitoring = (lastSet.auto_5_active === true) || pendingTradeLocks.auto5;
 
-    if (auto5Active) {
+    if (isAuto5Monitoring || auto5Positions.length > 0) {
       const auto5ScopeTitle = L("scope_auto5_name");
-      let sec1Html = "<div style='background:#1e293b; border:1px solid #38bdf8; border-radius:10px; padding:10px;'>" +
+      const rightCtrl5 = isAuto5Monitoring
+        ? ("<select class='modal-scope-stop-sel' data-scope='AUTO_5' onchange='updateCloseModalSelectionCount()' style='width:auto; min-width:165px; margin:0; padding:6px 8px; font-size:11px;'>" +
+             "<option value='true' selected>🟢 روشن (در حال پایش)</option>" +
+             "<option value='false'>⚪ خاموش (متوقف)</option>" +
+           "</select>")
+        : ("<span style='font-size:11px; color:#94a3b8; background:#0f172a; border:1px solid #475569; border-radius:6px; padding:4px 8px;'>" + L("scope_stopped_rem_pos") + "</span>");
+      let sec1Html = "<div style='background:#1e293b; border:1px solid " + (isAuto5Monitoring ? "#38bdf8" : "#64748b") + "; border-radius:10px; padding:10px;'>" +
         "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;'>" +
           "<b style='color:#38bdf8; font-size:12.5px;'>🌟 " + auto5ScopeTitle + "</b>" +
-          "<select class='modal-scope-stop-sel' data-scope='AUTO_5' onchange='updateCloseModalSelectionCount()' style='width:auto; min-width:165px; margin:0; padding:6px 8px; font-size:11px;'>" +
-            "<option value='true' selected>🟢 روشن (در حال پایش)</option>" +
-            "<option value='false'>⚪ خاموش (متوقف)</option>" +
-          "</select>" +
+          rightCtrl5 +
         "</div>";
       if (auto5Positions.length > 0) {
         sec1Html += "<div style='display:flex; flex-direction:column; gap:6px;'>" + auto5Positions.map(x => buildClosePosRowHtml(x.p, x.i)).join("") + "</div>";
@@ -1927,45 +1930,46 @@
       container.innerHTML += sec1Html;
     }
 
-    // بخش ۲: معاملات خودکار تک‌بازار (فقط بازارهایی که کاربر واقعاً شروع کرده یا پوزیشن باز تکی دارند)
-    if (!auto5Active) {
-      const singleMarkets = new Array(
-        { key: "BTC", title: "₿ بیت‌کوین (BTC)" },
-        { key: "GOLD", title: "🪙 طلا (GOLD)" },
-        { key: "OIL", title: "🛢️ نفت خام (OIL)" },
-        { key: "SP500", title: "📈 شاخص بورس آمریکا (S&P 500)" },
-        { key: "USDJPY", title: "💱 دلار / ین ژاپن (USD/JPY)" }
-      );
-      const singleMap = lastSet.single_auto_map || new Object();
-      let singleBlocksHtml = "";
+    // بخش ۲: معاملات خودکار تک‌بازار (تفکیک پایش روشن از پوزیشن‌های باز باقیمانده پس از توقف)
+    const singleMarkets = new Array(
+      { key: "BTC", title: "₿ بیت‌کوین (BTC)" },
+      { key: "GOLD", title: "🪙 طلا (GOLD)" },
+      { key: "OIL", title: "🛢️ نفت خام (OIL)" },
+      { key: "SP500", title: "📈 شاخص بورس آمریکا (S&P 500)" },
+      { key: "USDJPY", title: "💱 دلار / ین ژاپن (USD/JPY)" }
+    );
+    const singleMap = lastSet.single_auto_map || new Object();
+    let singleBlocksHtml = "";
 
-      singleMarkets.forEach(mkt => {
-        const mktPositions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === ("AUTO_SINGLE_" + mkt.key));
-        const mktActive = Boolean(singleMap[mkt.key]) || Boolean(pendingTradeLocks.singles[mkt.key]) || (mktPositions.length > 0);
-        if (mktActive) {
-          singleBlocksHtml += "<div style='background:#0f172a; border:1px solid #475569; border-radius:8px; padding:8px 9px; margin-top:6px;'>" +
-            "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;'>" +
-              "<b style='color:#e2e8f0; font-size:11.5px;'>" + mkt.title + "</b>" +
-              "<select class='modal-scope-stop-sel' data-scope='" + mkt.key + "' onchange='updateCloseModalSelectionCount()' style='width:auto; min-width:155px; margin:0; padding:5px 8px; font-size:10.5px;'>" +
-                "<option value='true' selected>🟢 روشن (خودکار تکی)</option>" +
-                "<option value='false'>⚪ خاموش (متوقف)</option>" +
-              "</select>" +
-            "</div>";
-          if (mktPositions.length > 0) {
-            singleBlocksHtml += "<div style='display:flex; flex-direction:column; gap:6px;'>" + mktPositions.map(x => buildClosePosRowHtml(x.p, x.i)).join("") + "</div>";
-          } else {
-            singleBlocksHtml += "<div style='font-size:10.5px; color:#94a3b8; text-align:center; padding:4px;'>پوزیشن بازی در انتظار نیست.</div>";
-          }
-          singleBlocksHtml += "</div>";
+    singleMarkets.forEach(mkt => {
+      const mktPositions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === ("AUTO_SINGLE_" + mkt.key));
+      const isMktMonitoring = !isAuto5Monitoring && (Boolean(singleMap[mkt.key]) || Boolean(pendingTradeLocks.singles[mkt.key]));
+      if (isMktMonitoring || mktPositions.length > 0) {
+        const rightCtrlSingle = isMktMonitoring
+          ? ("<select class='modal-scope-stop-sel' data-scope='" + mkt.key + "' onchange='updateCloseModalSelectionCount()' style='width:auto; min-width:155px; margin:0; padding:5px 8px; font-size:10.5px;'>" +
+               "<option value='true' selected>🟢 روشن (خودکار تکی)</option>" +
+               "<option value='false'>⚪ خاموش (متوقف)</option>" +
+             "</select>")
+          : ("<span style='font-size:10.5px; color:#94a3b8; background:#1e293b; border:1px solid #475569; border-radius:6px; padding:3px 7px;'>" + L("scope_stopped_rem_pos") + "</span>");
+        singleBlocksHtml += "<div style='background:#0f172a; border:1px solid #475569; border-radius:8px; padding:8px 9px; margin-top:6px;'>" +
+          "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;'>" +
+            "<b style='color:#e2e8f0; font-size:11.5px;'>" + mkt.title + "</b>" +
+            rightCtrlSingle +
+          "</div>";
+        if (mktPositions.length > 0) {
+          singleBlocksHtml += "<div style='display:flex; flex-direction:column; gap:6px;'>" + mktPositions.map(x => buildClosePosRowHtml(x.p, x.i)).join("") + "</div>";
+        } else {
+          singleBlocksHtml += "<div style='font-size:10.5px; color:#94a3b8; text-align:center; padding:4px;'>پوزیشن بازی در انتظار نیست.</div>";
         }
-      });
-
-      if (singleBlocksHtml) {
-        container.innerHTML += "<div style='background:#1e293b; border:1px solid #a855f7; border-radius:10px; padding:10px;'>" +
-          "<b style='color:#d8b4fe; font-size:12.5px;'>🤖 معاملات خودکار تک‌بازار (تفکیک بازارها)</b>" +
-          singleBlocksHtml +
-        "</div>";
+        singleBlocksHtml += "</div>";
       }
+    });
+
+    if (singleBlocksHtml) {
+      container.innerHTML += "<div style='background:#1e293b; border:1px solid #a855f7; border-radius:10px; padding:10px;'>" +
+        "<b style='color:#d8b4fe; font-size:12.5px;'>🤖 معاملات خودکار تک‌بازار (تفکیک بازارها)</b>" +
+        singleBlocksHtml +
+      "</div>";
     }
 
     // پوزیشن‌های دستی بازشده توسط کاربر
