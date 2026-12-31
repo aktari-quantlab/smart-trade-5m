@@ -87,6 +87,9 @@
     .hourglass-spin { display: inline-block; font-size: 15px; animation: hourglassFlip 1.8s ease-in-out infinite; }
     @keyframes hourglassFlip { 0% { transform: rotate(0deg); } 45% { transform: rotate(180deg); } 50% { transform: rotate(180deg); } 95% { transform: rotate(360deg); } 100% { transform: rotate(360deg); } }
     .live-pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); animation: livePulseRing 1.6s infinite; flex-shrink: 0; }
+    .blink-lamp-red { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; animation: lampBlink 0.95s infinite alternate; flex-shrink: 0; }
+    .blink-lamp-yellow { width: 10px; height: 10px; border-radius: 50%; background: #facc15; box-shadow: 0 0 8px #facc15; animation: lampBlink 1.15s infinite alternate; flex-shrink: 0; }
+    @keyframes lampBlink { from { opacity: 1; transform: scale(1.08); } to { opacity: 0.3; transform: scale(0.88); } }
     @keyframes livePulseRing { 0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); } 70% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); } 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); } }
     .asset-card { position: relative; }
     .asset-auto-badge { position: absolute; top: 4px; inset-inline-end: 5px; font-size: 11px; line-height: 1; opacity: 0.9; pointer-events: none; }
@@ -675,9 +678,9 @@
   </div>
 
   <div class="card" style="display:flex; justify-content:center; align-items:center; margin-top:14px; border-color:#334155; padding:10px;">
-    <button type="button" onclick="toggleConnModal(true)" style="width:100%; max-width:520px; background:#0f172a; color:#f8fafc; border:1px solid #22c55e; border-radius:8px; padding:9px 10px; font-weight:bold; cursor:pointer; font-size:11px; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 10px;">
+    <button type="button" onclick="toggleConnModal(true)" style="width:100%; max-width:560px; background:#0f172a; color:#f8fafc; border:1px solid #22c55e; border-radius:8px; padding:9px 10px; font-weight:bold; cursor:pointer; font-size:11px; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 10px;">
       <span data-i18n="sys_settings_btn" style="white-space:nowrap;">⚙️ تنظیمات و وضعیت سیستم</span>
-      <span id="mini-status-dots" style="font-size:10.5px; color:#94a3b8; white-space:nowrap;">(دیتابیس 🔴 | تلگرام 🔴 | صرافی 🔴)</span>
+      <span id="mini-status-dots" style="font-size:10.5px; color:#94a3b8; white-space:nowrap;">(دیتابیس 🔴 | تلگرام 🔴 | صرافی 🔴 | IP 🟡)</span>
     </button>
   </div>
 </div>
@@ -711,8 +714,8 @@
     <div id="modal-sections-container" style="display:flex; flex-direction:column; gap:10px; max-height:58vh; overflow-y:auto; padding-left:2px;"></div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #334155; flex-wrap:wrap;">
-      <span id="modal-selected-count" style="font-size:11.5px; color:#38bdf8; font-weight:bold;">۰ پوزیشن انتخاب شده</span>
-      <button type="button" id="btn-close-selected-pos" data-i18n="modal_close_btn" onclick="askConfirmCloseCheckedPositions()" style="padding:9px 18px; background:linear-gradient(90deg, #d97706, #b45309); color:#ffffff; border:1px solid #fbbf24; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">🛑 بستن پوزیشن‌های انتخاب‌شده</button>
+      <span id="modal-selected-count" style="font-size:11.5px; color:#38bdf8; font-weight:bold;">۰ مورد انتخاب شده</span>
+      <button type="button" id="btn-close-selected-pos" data-i18n="modal_apply_close_btn" onclick="executeCloseAndStopBatch()" style="padding:9px 16px; background:linear-gradient(90deg, #d97706, #b45309); color:#ffffff; border:1px solid #fbbf24; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11.5px;">🛑 تایید و اعمال تغییرات / بستن انتخاب‌شده‌ها</button>
     </div>
   </div>
 </div>
@@ -1433,6 +1436,30 @@
     }
   }
 
+  function buildInlineNewsLampHtml(targetAssetKey, isMultiPortfolio) {
+    const nsRepo = (window.latestNewsShield && window.latestNewsShield.by_market) ? window.latestNewsShield.by_market : new Object();
+    const keysToCheck = isMultiPortfolio ? new Array("BTC", "GOLD", "OIL", "SP500", "USDJPY") : new Array(targetAssetKey);
+    const nowTs = Date.now();
+    let hasRed = false, hasYellow = false;
+    keysToCheck.forEach(k => {
+      (nsRepo[k] || new Array()).forEach(n => {
+        if (!n || (n.expires_at && Number(n.expires_at) <= nowTs)) return;
+        const lv = String(n.level || n.severity || "").toUpperCase();
+        if (lv === "RED" || lv === "HIGH") hasRed = true;
+        else if (lv === "YELLOW" || lv === "MEDIUM") hasYellow = true;
+      });
+    });
+    if (hasRed) {
+      return "<div style='display:flex; align-items:center; gap:8px; background:rgba(127,29,29,0.55); border:1px solid #ef4444; color:#fecaca; border-radius:8px; padding:7px 10px; margin-bottom:8px; font-size:11.5px; font-weight:bold;'>" +
+        "<span class='blink-lamp-red'></span><span>" + L("news_inline_red") + "</span></div>";
+    }
+    if (hasYellow) {
+      return "<div style='display:flex; align-items:center; gap:8px; background:rgba(113,63,18,0.55); border:1px solid #eab308; color:#fef08a; border-radius:8px; padding:7px 10px; margin-bottom:8px; font-size:11.5px; font-weight:bold;'>" +
+        "<span class='blink-lamp-yellow'></span><span>" + L("news_inline_yellow") + "</span></div>";
+    }
+    return "";
+  }
+
   function openStartTradeModal() {
     enforceAllRules();
     const symVal = document.getElementById("symbol").value;
@@ -1533,9 +1560,11 @@
     candidates.sort((a, b) => b.profitPct - a.profitPct);
     window.currentProfitableManualPicks = candidates;
 
+    const newsLampBanner = buildInlineNewsLampHtml(targetAsset, isMulti);
+
     if (isMulti || isAuto) {
       const padSide = (getCurrentUiLang() === "en") ? "padding-left:18px;" : "padding-right:18px;";
-      let html = "<ul style='margin:0; " + padSide + " line-height:1.9;'>";
+      let html = newsLampBanner + "<ul style='margin:0; " + padSide + " line-height:1.9;'>";
       html += "<li><b>" + L("start_lbl_portfolio") + "</b> " + symTxt + "</li>";
       html += "<li><b>" + L("start_lbl_exchange") + "</b> " + exTxt + "</li>";
       html += "<li><b>" + L("start_lbl_exec") + "</b> <span style='color:#4ade80; font-weight:bold;'>" + (isMulti ? L("start_val_exec_5") : L("start_val_exec_1")) + "</span></li>";
@@ -1568,7 +1597,7 @@
     candidates.sort((a, b) => b.profitPct - a.profitPct);
     window.currentProfitableManualPicks = candidates;
 
-    let html = "<div style='margin-bottom:8px; color:#fbbf24; font-weight:bold;'>🟡 حالت ترید دستی (" + symTxt + ") — سیگنال‌های مقرون‌به‌صرفه بر اساس قیمت لحظه‌ای:</div>";
+    let html = newsLampBanner + "<div style='margin-bottom:8px; color:#fbbf24; font-weight:bold;'>🟡 حالت ترید دستی (" + symTxt + ") — سیگنال‌های مقرون‌به‌صرفه بر اساس قیمت لحظه‌ای:</div>";
     if (candidates.length === 0) {
       html += "<div style='background:#1e293b; border:1px solid #475569; border-radius:8px; padding:12px; text-align:center; color:#94a3b8; line-height:1.8;'>در حال حاضر هیچ پوزیشن پیشنهادی که با استراتژی این برنامه از نظر قیمتی و نسبت سود به زیان در این بازار مقرون‌به‌صرفه باشد، وجود ندارد.</div>";
       if (btnStart) {
@@ -1627,26 +1656,6 @@
       }
       document.getElementById("start-trade-modal").style.display = "none";
       if (USER_GSHEET_URL && checkedBoxes.length > 0) {
-        const targetA = getTargetAssetFromMode(sym);
-        const nsRepo = (window.latestNewsShield && window.latestNewsShield.by_market) ? window.latestNewsShield.by_market : new Object();
-        const activeAlerts = (nsRepo[targetA] || new Array()).filter(n => n && (n.level === "RED" || n.level === "YELLOW" || n.severity === "HIGH" || n.severity === "MEDIUM") && (!n.expires_at || Number(n.expires_at) > Date.now()));
-        if (activeAlerts.length > 0 && !window._bypassManualNewsWarnOnce) {
-          const topN = activeAlerts[0];
-          const isRedN = (topN.level === "RED" || topN.severity === "HIGH");
-          const atrReact = Number(topN.market_reaction_atr || 0);
-          const atrBadge = atrReact > 0 ? `<span style="background:#0f172a; border:1px solid #38bdf8; color:#38bdf8; padding:1px 6px; border-radius:5px; font-size:10.5px; direction:ltr;">⚡ ${atrReact}x ATR</span>` : "";
-          const faShort = getCachedFaTranslation(topN.title_en || "", topN.title_fa || "");
-          document.getElementById("manual-news-body").innerHTML =
-            `<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">` +
-              `<span style="font-weight:bold; color:${isRedN ? "#f87171" : "#facc15"};">${isRedN ? "🔴 خبر پرریسک فعال" : "🟡 خبر مهم / VIP"}</span>` +
-              atrBadge +
-            `</div>` +
-            `<div style="font-size:11.5px; color:#f8fafc; line-height:1.7;">📰 ${faShort}</div>`;
-          window._pendingManualStartCall = () => { window._bypassManualNewsWarnOnce = true; confirmStartTrade(); };
-          document.getElementById("manual-news-modal").style.display = "flex";
-          return;
-        }
-        window._bypassManualNewsWarnOnce = false;
         const validSelectedPicks = checkedBoxes.map(cb => picks[Number(cb.dataset.idx)]).filter(it => {
           if (!it || !it.raw) return false;
           const freshP = getLivePriceForSymbol(it.raw.symbol) || it.livePrice;
@@ -1869,28 +1878,33 @@
     "</label>";
   }
 
+  let pendingClosingPosKeys = new Set();
+
   function updateCloseModalSelectionCount() {
-    const cnt = document.querySelectorAll(".chk-close-pos-item:checked").length;
+    const posCnt = document.querySelectorAll(".chk-close-pos-item:checked").length;
+    const stopCnt = Array.from(document.querySelectorAll(".modal-scope-stop-sel")).filter(s => s.value === "false").length;
     const lbl = document.getElementById("modal-selected-count");
+    const isEnC = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     if (lbl) {
-      lbl.innerText = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en")
-        ? (cnt + " position(s) selected to close")
-        : (cnt + " پوزیشن برای بستن انتخاب شده");
+      if (isEnC) {
+        lbl.innerText = posCnt + " position(s) + " + stopCnt + " auto-stop selected";
+      } else {
+        lbl.innerText = posCnt + " پوزیشن + " + stopCnt + " توقف خودکار انتخاب شده";
+      }
     }
   }
 
   function openClosePositionsModal() {
     const container = document.getElementById("modal-sections-container");
     container.innerHTML = "";
-    const activePos = Array.isArray(lastOpenPositions) ? lastOpenPositions.filter(p => p && p.status === "OPEN") : new Array();
+    const activePos = Array.isArray(lastOpenPositions)
+      ? lastOpenPositions.filter(p => p && p.status === "OPEN" && !pendingClosingPosKeys.has(String(p.symbol) + "_" + String(p.open_time || "")))
+      : new Array();
     window.modalCachedActivePositions = activePos;
 
-    const curSym = document.getElementById("symbol").value;
-    const isMultiCur = curSym.startsWith("AUTO_5") || curSym.startsWith("PAPER_5");
-    const isAutoCur = document.getElementById("auto").value === "true";
     const lastSet = window.latestFullSettings || new Object();
 
-    // بخش ۱: سبد هوشمند ۵ بازاری (فقط زمانی که کاربر آن را شروع کرده یا پوزیشن باز ۵ بازاری داشته باشد نمایش داده می‌شود)
+    // بخش ۱: سبد هوشمند ۵ بازاری (فقط زمانی که کاربر آن را شروع کرده یا پوزیشن باز ۵ بازاری داشته باشد)
     const auto5Positions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === "AUTO_5");
     const auto5Active = (lastSet.auto_5_active === true) || pendingTradeLocks.auto5 || (auto5Positions.length > 0);
 
@@ -1899,7 +1913,7 @@
       let sec1Html = "<div style='background:#1e293b; border:1px solid #38bdf8; border-radius:10px; padding:10px;'>" +
         "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;'>" +
           "<b style='color:#38bdf8; font-size:12.5px;'>🌟 " + auto5ScopeTitle + "</b>" +
-          "<select id='modal-stop-auto5-sel' onchange=\"onModalScopeStopAttempt('AUTO_5', L('scope_auto5_name'), this)\" style='width:auto; min-width:165px; margin:0; padding:6px 8px; font-size:11px;'>" +
+          "<select class='modal-scope-stop-sel' data-scope='AUTO_5' onchange='updateCloseModalSelectionCount()' style='width:auto; min-width:165px; margin:0; padding:6px 8px; font-size:11px;'>" +
             "<option value='true' selected>🟢 روشن (در حال پایش)</option>" +
             "<option value='false'>⚪ خاموش (متوقف)</option>" +
           "</select>" +
@@ -1913,7 +1927,7 @@
       container.innerHTML += sec1Html;
     }
 
-    // بخش ۲: معاملات خودکار تک‌بازار (فقط زمانی که سبد ۵ بازاری روشن نباشد نمایش داده می‌شود)
+    // بخش ۲: معاملات خودکار تک‌بازار (فقط بازارهایی که کاربر واقعاً شروع کرده یا پوزیشن باز تکی دارند)
     if (!auto5Active) {
       const singleMarkets = new Array(
         { key: "BTC", title: "₿ بیت‌کوین (BTC)" },
@@ -1927,12 +1941,12 @@
 
       singleMarkets.forEach(mkt => {
         const mktPositions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === ("AUTO_SINGLE_" + mkt.key));
-        const mktActive = Boolean(singleMap[mkt.key]) || (!isMultiCur && isAutoCur && getTargetAssetFromMode(curSym) === mkt.key) || (mktPositions.length > 0);
+        const mktActive = Boolean(singleMap[mkt.key]) || Boolean(pendingTradeLocks.singles[mkt.key]) || (mktPositions.length > 0);
         if (mktActive) {
           singleBlocksHtml += "<div style='background:#0f172a; border:1px solid #475569; border-radius:8px; padding:8px 9px; margin-top:6px;'>" +
             "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;'>" +
               "<b style='color:#e2e8f0; font-size:11.5px;'>" + mkt.title + "</b>" +
-              "<select onchange=\"onModalScopeStopAttempt('" + mkt.key + "', '" + mkt.title + "', this)\" style='width:auto; min-width:155px; margin:0; padding:5px 8px; font-size:10.5px;'>" +
+              "<select class='modal-scope-stop-sel' data-scope='" + mkt.key + "' onchange='updateCloseModalSelectionCount()' style='width:auto; min-width:155px; margin:0; padding:5px 8px; font-size:10.5px;'>" +
                 "<option value='true' selected>🟢 روشن (خودکار تکی)</option>" +
                 "<option value='false'>⚪ خاموش (متوقف)</option>" +
               "</select>" +
@@ -1975,96 +1989,76 @@
     if (typeof alignAllSelectsByMajority === "function") alignAllSelectsByMajority(cpModal);
   }
 
-  function onModalScopeStopAttempt(scopeKey, labelText, selectEl) {
-    const cleanScopeName = (scopeKey === "AUTO_5") ? L("scope_auto5_name") : ((typeof translateModalTextEn === "function") ? translateModalTextEn(labelText) : labelText);
-    if (selectEl.value === "false") {
-      openConfirmActionModal(
-        L("confirm_stop_title", { name: cleanScopeName }),
-        L("confirm_stop_msg", { name: cleanScopeName }),
-        async () => {
-          if (scopeKey === "AUTO_5") {
-            const curS = document.getElementById("symbol").value;
-            if (curS.startsWith("AUTO_5") || curS.startsWith("PAPER_5")) document.getElementById("auto").value = "false";
-          } else {
-            const curS = document.getElementById("symbol").value;
-            if (getTargetAssetFromMode(curS) === scopeKey) document.getElementById("auto").value = "false";
-          }
-          enforceAllRules();
-          if (USER_GSHEET_URL) {
-            await fetch(USER_GSHEET_URL, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain" },
-              body: JSON.stringify({ action: "stop_auto_scope", scope: scopeKey === "AUTO_5" ? "AUTO_5" : "SINGLE", asset: scopeKey })
-            });
-          }
-          setTradeActionLivePill(true, true);
-          window.latestFullSettings = window.latestFullSettings || new Object();
-          if (scopeKey === "AUTO_5") {
-            pendingTradeLocks.auto5 = false;
-            window.latestFullSettings.auto_5_active = false;
-            window.latestFullSettings.single_auto_map = new Object();
-            (lastOpenPositions || new Array()).forEach(p => {
-              if (p && p.status === "OPEN" && (p.source_type === "AUTO_5" || !p.source_type)) {
-                const aKey = getTargetAssetFromMode(p.symbol);
-                p.source_type = "AUTO_SINGLE_" + aKey;
-                window.latestFullSettings.single_auto_map[aKey] = true;
-              }
-            });
-          } else {
-            pendingTradeLocks.singles[scopeKey] = false;
-            window.latestFullSettings.single_auto_map = window.latestFullSettings.single_auto_map || new Object();
-            window.latestFullSettings.single_auto_map[scopeKey] = false;
-          }
-          updateActiveAutoMonitorDisplay();
-          showSaveToast("🛑 معاملات خودکار " + cleanScopeName + " متوقف شد");
-          await syncAll();
-          openClosePositionsModal();
-        },
-        () => {
-          selectEl.value = "true";
-        }
-      );
-    }
-  }
+  async function executeCloseAndStopBatch() {
+    const checkedPos = Array.from(document.querySelectorAll(".chk-close-pos-item:checked"));
+    const scopesToStop = Array.from(document.querySelectorAll(".modal-scope-stop-sel"))
+      .filter(s => s.value === "false")
+      .map(s => String(s.dataset.scope || ""));
 
-  function askConfirmCloseCheckedPositions() {
-    const checked = Array.from(document.querySelectorAll(".chk-close-pos-item:checked"));
-    const list = window.modalCachedActivePositions || new Array();
-    if (checked.length === 0) {
-      alert(getCurrentUiLang() === "en" ? "⚠️ Please check at least one position to close first." : "⚠️ لطفاً ابتدا تیک حداقل یک پوزیشن را برای بستن فعال کنید.");
+    if (checkedPos.length === 0 && scopesToStop.length === 0) {
+      alert(getCurrentUiLang() === "en"
+        ? "⚠️ Please select at least one position to close or set an auto-monitor to OFF first."
+        : "⚠️ لطفاً ابتدا تیک حداقل یک پوزیشن برای بستن را بزنید یا یکی از پایش‌های خودکار را روی خاموش قرار دهید.");
       return;
     }
-    const itemsToClose = checked.map(cb => list[Number(cb.dataset.idx)]).filter(Boolean);
-    const namesStr = itemsToClose.map(p => "<b style='color:#38bdf8;'>" + p.symbol + " (" + p.side + ")</b>").join(" ، ");
 
-    openConfirmActionModal(
-      "⚠️ تایید نهایی بستن پوزیشن‌های انتخاب‌شده",
-      "آیا از بستن <b>" + itemsToClose.length + " پوزیشن</b> انتخاب‌شده (" + namesStr + ") به قیمت لحظه‌ای بازار و ثبت سود/زیان آن‌ها اطمینان دارید؟",
-      async () => {
-        if (!USER_GSHEET_URL) return;
-        document.getElementById("close-pos-modal").style.display = "none";
-        setTradeActionLivePill(true, true);
-        const closeKeysSet = new Set(itemsToClose.map(p => String(p.symbol) + "_" + String(p.open_time || "")));
-        lastOpenPositions = (lastOpenPositions || new Array()).filter(p => !closeKeysSet.has(String(p.symbol) + "_" + String(p.open_time || "")));
-        if (window.latestAllStateSnapshot) {
-          window.latestAllStateSnapshot.open_positions = lastOpenPositions;
-          updateExtraTabs(window.latestAllStateSnapshot);
+    document.getElementById("close-pos-modal").style.display = "none";
+    if (!USER_GSHEET_URL) return;
+
+    setTradeActionLivePill(true, true);
+    lastLocalSaveTs = Date.now();
+    isSavingSettings = true;
+
+    const list = window.modalCachedActivePositions || new Array();
+    const itemsToClose = checkedPos.map(cb => list[Number(cb.dataset.idx)]).filter(Boolean);
+
+    if (itemsToClose.length > 0) {
+      const closeKeysSet = new Set(itemsToClose.map(p => String(p.symbol) + "_" + String(p.open_time || "")));
+      closeKeysSet.forEach(k => pendingClosingPosKeys.add(k));
+      lastOpenPositions = (lastOpenPositions || new Array()).filter(p => !closeKeysSet.has(String(p.symbol) + "_" + String(p.open_time || "")));
+      if (window.latestAllStateSnapshot) {
+        window.latestAllStateSnapshot.open_positions = lastOpenPositions;
+        updateExtraTabs(window.latestAllStateSnapshot);
+      }
+      fetch(USER_GSHEET_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({
+          action: "manual_close_batch",
+          items: itemsToClose.map(p => ({ symbol: p.symbol, open_time: p.open_time || "" }))
+        })
+      }).catch(() => {});
+    }
+
+    if (scopesToStop.length > 0) {
+      window.latestFullSettings = window.latestFullSettings || new Object();
+      for (const scopeKey of scopesToStop) {
+        if (scopeKey === "AUTO_5") {
+          pendingTradeLocks.auto5 = false;
+          window.latestFullSettings.auto_5_active = false;
+          window.latestFullSettings.single_auto_map = new Object();
+          const curS = document.getElementById("symbol").value;
+          if (curS.startsWith("AUTO_5") || curS.startsWith("PAPER_5")) document.getElementById("auto").value = "false";
+        } else {
+          pendingTradeLocks.singles[scopeKey] = false;
+          window.latestFullSettings.single_auto_map = window.latestFullSettings.single_auto_map || new Object();
+          window.latestFullSettings.single_auto_map[scopeKey] = false;
+          const curS = document.getElementById("symbol").value;
+          if (getTargetAssetFromMode(curS) === scopeKey) document.getElementById("auto").value = "false";
         }
-        showSaveToast("⚡ دستور تسویه آنی " + itemsToClose.length + " پوزیشن صادر شد...");
-
-        await fetch(USER_GSHEET_URL, {
+        fetch(USER_GSHEET_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({
-            action: "manual_close_batch",
-            items: itemsToClose.map(p => ({ symbol: p.symbol, open_time: p.open_time || "" }))
-          })
-        });
-        setTimeout(syncAll, 1500);
+          body: JSON.stringify({ action: "stop_auto_scope", scope: scopeKey === "AUTO_5" ? "AUTO_5" : "SINGLE", asset: scopeKey })
+        }).catch(() => {});
       }
-    );
-  }
+      enforceAllRules();
+      updateActiveAutoMonitorDisplay();
+    }
 
+    setTimeout(() => { isSavingSettings = false; }, 3500);
+    setTimeout(syncAll, 1800);
+  }
   function openConfirmActionModal(title, msgHtml, onYes, onCancel) {
     const isEnConf = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
     document.getElementById("confirm-action-title").innerText = translateToastOrModalEn(title);
@@ -2100,15 +2094,11 @@
           if (blocked.includes(detectedCountryCode)) {
             lbl.innerText = "🔴 " + cName + " (" + detectedCountryCode + ") - " + L("ip_blocked");
             lbl.style.color = "#f87171";
-            const acctCur = document.getElementById("account_mode");
-            if (acctCur && acctCur.value !== "PAPER") {
-              acctCur.value = "PAPER";
-              enforceAllRules();
-            }
           } else {
             lbl.innerText = "🟢 " + cName + " (" + detectedCountryCode + ") - " + L("ip_allowed");
             lbl.style.color = "#4ade80";
           }
+          refreshConnectionLayout();
           return detectedCountryCode;
         }
       }
@@ -2117,6 +2107,7 @@
       ? "⚠️ Unknown (Ensure non-restricted VPN is ON)"
       : "⚠️ نامشخص (حتماً VPN غیر از ایران/آمریکا روشن باشد)";
     lbl.style.color = "#fbbf24";
+    refreshConnectionLayout();
     return "";
   }
 
@@ -2304,7 +2295,9 @@
     document.getElementById("api-box-badge").innerText = isApiOk ? L("api_ok") : L("api_not_set");
     document.getElementById("api-box-badge").style.color = isApiOk ? "#4ade80" : "#fca5a5";
 
-    document.getElementById("mini-status-dots").innerText = `(${L("db_word")} ${isDbOk ? "🟢" : "🔴"} | ${L("tg_word")} ${isTgOk ? "🟢" : "🔴"} | ${L("ex_word")} ${isApiOk ? "🟢" : "🔴"})`;
+    const blockedIpCodes = new Array("IR", "US", "CA", "CN", "HK", "SG", "GB", "KP", "SY", "CU");
+    const ipLamp = !detectedCountryCode ? "🟡" : (blockedIpCodes.includes(detectedCountryCode) ? "🔴" : "🟢");
+    document.getElementById("mini-status-dots").innerText = `(${L("db_word")} ${isDbOk ? "🟢" : "🔴"} | ${L("tg_word")} ${isTgOk ? "🟢" : "🔴"} | ${L("ex_word")} ${isApiOk ? "🟢" : "🔴"} | IP ${ipLamp})`;
     refreshWalletDisplay();
   }
 
@@ -2318,18 +2311,8 @@
     } else {
       const apiKey = document.getElementById("api_key").value.trim();
       const apiSec = document.getElementById("api_secret").value.trim();
-      const blockedCountries = new Array("IR", "US", "CA", "CN", "HK", "SG", "GB", "KP", "SY", "CU");
-      const isIpBlocked = detectedCountryCode && blockedCountries.includes(detectedCountryCode);
       const modeNameLabel = acctEl.options[acctEl.selectedIndex].text;
 
-      if (isIpBlocked) {
-        acctEl.value = "PAPER";
-        exEl.value = "PAPER";
-        document.getElementById("api-keys-inputs").style.display = "none";
-        enforceAllRules();
-        alert(L("acct_err_blocked_ip", { mode: modeNameLabel, ip: detectedCountryCode }));
-        return;
-      }
       if (!apiKey || !apiSec || apiKey === "••••••••") {
         acctEl.value = "PAPER";
         exEl.value = "PAPER";
@@ -3638,12 +3621,6 @@
     refreshWalletDisplay();
     renderNewsBox();
     renderPrimaryStats();
-    if (document.getElementById("close-pos-modal").style.display === "flex") {
-      const prevChecked = new Set(Array.from(document.querySelectorAll(".chk-close-pos-item:checked")).map(cb => cb.dataset.idx));
-      openClosePositionsModal();
-      document.querySelectorAll(".chk-close-pos-item").forEach(cb => { if (prevChecked.has(cb.dataset.idx)) cb.checked = true; });
-      updateCloseModalSelectionCount();
-    }
     if (document.getElementById("tab-1").classList.contains("active")) redrawChart();
   }
 
@@ -4435,7 +4412,10 @@
     }
     if (all.shadow_5m_audit) window.latestShadowAudit = all.shadow_5m_audit;
     evaluateIncrementalStrategyAudit();
-    const posList = Array.isArray(all.open_positions) ? all.open_positions.filter(p => p && p.status === "OPEN") : new Array();
+    const rawOpenList = Array.isArray(all.open_positions) ? all.open_positions.filter(p => p && p.status === "OPEN") : new Array();
+    const serverOpenKeys = new Set(rawOpenList.map(p => String(p.symbol) + "_" + String(p.open_time || "")));
+    pendingClosingPosKeys.forEach(k => { if (!serverOpenKeys.has(k)) pendingClosingPosKeys.delete(k); });
+    const posList = rawOpenList.filter(p => !pendingClosingPosKeys.has(String(p.symbol) + "_" + String(p.open_time || "")));
     lastOpenPositions = posList;
     if (all.settings) {
       if (all.settings.auto_5_active === true) pendingTradeLocks.auto5 = false;
@@ -6776,6 +6756,7 @@
   });
 
   window.addEventListener("online", () => {
+    checkUserIpCountry();
     if (dbConnNotifEnabled) {
       if ("vibrate" in navigator) { try { navigator.vibrate([250, 120, 250]); } catch (e) {} }
       fireSystemNotification("✅ اتصال اینترنت و دیتابیس برقرار شد", "ارتباط شبکه برقرار شد و همگام‌سازی خودکار ادامه دارد.", true);
