@@ -1666,32 +1666,62 @@
           alert("⚠️ در این چند ثانیه قیمت لحظه‌ای از محدوده حد سود یا حد ضرر پوزیشن عبور کرد و دیگر مقرون‌به‌صرفه نیست.");
           return;
         }
+        const allocModeCur = document.getElementById("alloc_mode").value;
+        const allocValCur = parseFloat(document.getElementById("alloc_value").value) || 20;
+        const levCur = parseInt(document.getElementById("leverage").value) || 4;
+        let availFreeBal = (lastMarketData && lastMarketData.wallet_balance !== undefined) ? Number(lastMarketData.wallet_balance) : 100;
+        let totalNeededMrg = 0;
+
         const selectedOrders = validSelectedPicks.map(it => {
+          const slValC = Number(it.adjSl || it.raw.sl);
+          let compMrg = 0;
+          if (allocModeCur === "fixed") compMrg = allocValCur;
+          else if (allocModeCur === "all") compMrg = Math.max(0, availFreeBal - totalNeededMrg);
+          else if (allocModeCur === "percent") compMrg = availFreeBal * (allocValCur / 100);
+          else {
+            const slPctC = (Math.abs(it.livePrice - slValC) / Math.max(it.livePrice, 1e-8)) + 0.001;
+            const riskCapC = (availFreeBal * 0.042) / Math.max(levCur * slPctC, 1e-6);
+            compMrg = Math.min(availFreeBal * 0.44, Math.max(availFreeBal * 0.08, riskCapC));
+          }
+          compMrg = Math.round(Math.max(0, compMrg) * 100) / 100;
+          totalNeededMrg = Math.round((totalNeededMrg + compMrg) * 100) / 100;
           return {
             missed_id: String(it.raw.id || it.raw.time || ""),
             source_strategy: String(it.raw.source_strategy || it.raw.source_type || ""),
             symbol: it.raw.symbol,
             side: it.raw.side,
             entry_price: it.livePrice,
-            sl: it.adjSl || it.raw.sl,
+            sl: slValC,
             tp: it.adjTp || it.raw.tp,
-            leverage: parseInt(document.getElementById("leverage").value) || 4,
+            leverage: levCur,
             tf_used: it.raw.tf_used || document.getElementById("timeframe").value,
             ema_period: parseInt(document.getElementById("ema_period").value) || 100,
             rsi_period: parseInt(document.getElementById("rsi_period").value) || 14,
             atr_mult: parseFloat(document.getElementById("risk").value) || 2.0,
-            alloc_mode: document.getElementById("alloc_mode").value,
-            alloc_value: parseFloat(document.getElementById("alloc_value").value) || 20
+            alloc_mode: allocModeCur,
+            alloc_value: allocValCur,
+            computed_margin: compMrg
           };
         });
+
+        if (totalNeededMrg > availFreeBal + 0.01 || availFreeBal < 1.5) {
+          alert(L("err_insufficient_bal", { bal: availFreeBal.toFixed(2), req: totalNeededMrg.toFixed(2) }));
+          return;
+        }
+
         const nowIsoShort = new Date().toISOString().slice(0, 16).replace("T", " ");
         const openedIdsSet = new Set(selectedOrders.map(o => String(o.missed_id || "")));
         openedIdsSet.forEach(idVal => { if (idVal) pendingTradeLocks.missedIds.add(idVal); });
         setTradeActionLivePill(true, false);
         lastMissedSignals = (lastMissedSignals || new Array()).filter(m => !openedIdsSet.has(String(m.id || m.time || "")));
 
+        if (lastMarketData && lastMarketData.wallet_balance !== undefined) {
+          lastMarketData.wallet_balance = Math.max(0, Math.round((availFreeBal - totalNeededMrg) * 100) / 100);
+          refreshWalletDisplay();
+        }
+
         const optimisticNewPos = selectedOrders.map(ord => {
-          const estMrg = ord.alloc_mode === "fixed" ? ord.alloc_value : 20;
+          const estMrg = ord.computed_margin;
           return {
             status: "OPEN", open_time: nowIsoShort, symbol: ord.symbol, side: ord.side,
             leverage: ord.leverage, tf_used: ord.tf_used, ema_period: ord.ema_period, rsi_period: ord.rsi_period,
@@ -1842,12 +1872,22 @@
     const margin = Number(pos.margin || pos.initial_margin || 0);
     const lev = Number(pos.leverage || 4);
     const realized = Number(pos.realized_partial || 0);
-    const totFeeLive = calcPosRoundTripFee(pos);
-    const liveP = getLivePriceForSymbol(pos.symbol) || Number(pos.current_price || 0);
+    const partialFeeDone = Number(pos.partial_fee || 0);
+    const remFeeLive = Math.max(0, calcPosRoundTripFee(pos) - partialFeeDone);
+    let liveP = getLivePriceForSymbol(pos.symbol) || Number(pos.current_price || 0);
+    const slV = Number(pos.sl || 0);
+    const tpV = Number(pos.tp || 0);
     if (entry > 0 && liveP > 0 && margin > 0) {
       const isLong = String(pos.side || "LONG").toUpperCase() === "LONG";
+      if (isLong) {
+        if (slV > 0 && liveP < slV) liveP = slV;
+        if (tpV > 0 && liveP > tpV) liveP = tpV;
+      } else {
+        if (slV > 0 && liveP > slV) liveP = slV;
+        if (tpV > 0 && liveP < tpV) liveP = tpV;
+      }
       const pct = isLong ? ((liveP - entry) / entry) : ((entry - liveP) / entry);
-      return Math.round((realized + margin * lev * pct - totFeeLive) * 100) / 100;
+      return Math.round((realized + margin * lev * pct - remFeeLive) * 100) / 100;
     }
     return Number(pos.unrealized_pnl || 0);
   }
@@ -4516,11 +4556,16 @@
         const pSideColor = pSide === "LONG" ? "#4ade80" : "#f87171";
         const optBadgeP = ((pos.auto_opt_sl || pos.auto_opt_tp || pos.trailing_active) ? "⚡ " : "") + getSourceBadgeIcon(pos);
         const feePos = calcPosRoundTripFee(pos);
+        const initMrgDisp = Number(pos.initial_margin || pos.margin || 0);
+        const remMrgDisp = Number(pos.margin || initMrgDisp);
+        const mrgCellStr = (pos.partial_done && initMrgDisp > remMrgDisp)
+          ? (remMrgDisp.toFixed(2) + " / " + initMrgDisp.toFixed(2) + " $")
+          : (remMrgDisp.toFixed(2) + " $");
         const vals = new Array(
           formatCompactTime(pos.open_time),
           formatSymbolTwoLineHtml(pos.symbol, optBadgeP),
           formatDirLevTfHtml(pTf, (pos.leverage || 4) + "x", pSide, pSideColor, ""),
-          pos.margin + " $",
+          mrgCellStr,
           feePos.toFixed(2) + " $",
           formatEntrySlTpHtml(pos.entry_price, pos.sl, pos.tp),
           (livePnl >= 0 ? "+" : "") + livePnl.toFixed(2) + " $"
