@@ -236,7 +236,7 @@ const LANG_DB = {
     sys_tab_tg_alert: "📨 تلگرام و هشدارها",
     sys_tab_tz_maint: "🕒 زمان و نگهداری",
     acct_err_no_api: "⛔ امکان تغییر حساب به «{mode}» وجود ندارد!\n\nکلیدهای اتصال صرافی (API Key و Secret Key) هنوز ثبت نشده‌اند. ابتدا وارد «⚙️ تنظیمات و وضعیت سیستم ← 🗄️ دیتابیس و صرافی» شوید و اتصال صرافی را تکمیل کنید.",
-    acct_err_blocked_ip: "⛔ امکان تغییر حساب به «{mode}» به دلیل محدودیت IP وجود ندارد!\n\nکشور فعلی IP شما ({ip}) در لیست تحریم صرافی است. لطفاً ابتدا VPN خود را به یک کشور مجاز (مانند آلمان یا هلند) تغییر دهید."
+    acct_err_blocked_ip: "⛔ امکان تغییر حساب به «{mode}» به دلیل محدودیت IP وجود ندارد!\n\nکشور فعلی IP شما ({ip}) در لیست تحریم صرافی است. لطفاً ابتدا VPN خود را به یک کشور مجاز (مانند آلمان یا هلند) تغییر دهید.",
     alert_modal_title: "⚠️ توجه",
     alert_no_excel_trades: "⚠️ هنوز معامله‌ای برای خروجی اکسل ثبت نشده است.",
     alert_no_bt_excel: "⚠️ هیچ معامله‌ای در لیست فعلی برای خروجی اکسل وجود ندارد.",
@@ -496,7 +496,7 @@ const LANG_DB = {
     sys_tab_tg_alert: "📨 Telegram & Alerts",
     sys_tab_tz_maint: "🕒 Time & Maintenance",
     acct_err_no_api: "⛔ Cannot switch account to «{mode}»!\n\nExchange API keys (API Key & Secret Key) are not configured yet. Please open «⚙️ System Settings & Status → 🗄️ Database & Exchange» and complete your exchange setup first.",
-    acct_err_blocked_ip: "⛔ Cannot switch account to «{mode}» due to IP restriction!\n\nYour current IP country ({ip}) is restricted by the exchange. Please connect your VPN to an allowed region (e.g., Germany or Netherlands) first."
+    acct_err_blocked_ip: "⛔ Cannot switch account to «{mode}» due to IP restriction!\n\nYour current IP country ({ip}) is restricted by the exchange. Please connect your VPN to an allowed region (e.g., Germany or Netherlands) first.",
     alert_modal_title: "⚠️ Notice",
     alert_no_excel_trades: "⚠️ No trades recorded yet to export to Excel.",
     alert_no_bt_excel: "⚠️ No trades available in the current backtest list to export.",
