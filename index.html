@@ -2161,7 +2161,11 @@
     document.getElementById("tg-slot-modal").appendChild(document.getElementById("tg-conn-box"));
     document.getElementById("api-slot-modal").appendChild(document.getElementById("api-conn-box"));
     updateAutoProvisionButtonVisibility();
-    applyNoDatabaseLockState(isDbOk);
+    const hasLivePriceNow = Boolean(lastMarketData && Number(lastMarketData.current_price) > 0);
+    applyNoDatabaseLockState(hasDbUrl && hasLivePriceNow);
+    if (hasDbUrl && !hasLivePriceNow) {
+      updateInitialSyncBanner(true);
+    }
 
     document.getElementById("tg-box-badge").innerText = isTgOk ? L("tg_connected_badge") : L("tg_disconnected_badge");
     document.getElementById("tg-box-badge").style.color = isTgOk ? "#4ade80" : "#fca5a5";
@@ -3474,7 +3478,10 @@
 
   function updateMarket(d) {
     if (!d) return;
-    if (Number(d.current_price) > 0) updateInitialSyncBanner(false);
+    if (Number(d.current_price) > 0) {
+      updateInitialSyncBanner(false);
+      applyNoDatabaseLockState(true);
+    }
     const prev = lastMarketData || new Object();
     if (!Number(d.current_price)) {
       if (Number(prev.current_price) > 0) d.current_price = prev.current_price;
@@ -5433,14 +5440,14 @@
       const openCenteredAuthPopup = "const w=480,h=620,l=Math.max(0,Math.round((screen.width-w)/2)),t=Math.max(0,Math.round((screen.height-h)/2)); window._t5AuthPopupWin = window.open('" + webAppUrl + "', 't5_google_auth_win', 'popup=yes,width='+w+',height='+h+',left='+l+',top='+t+',resizable=yes,scrollbars=yes');";
       window.latestAutoProvState = {
         borderColor: "#fbbf24",
-        enHtml: "✅ <b>Your private database has been created and placed in the connection field above!</b><br/>" +
+        enHtml: "✅ <b>Your private database has been created and will be placed in the address field below!</b><br/>" +
                 "⚠️ <b>One final step (Google execution authorization):</b><br/>" +
-                "Click the green button below, select <b>Review Permissions &gt; Allow</b> in the popup window, and it will close automatically:<br/>" +
+                "Click the green button below, select <b>Advanced &gt; Go to Trade5M_Engine</b>, check <b>Select all</b> (both Google Sheet &amp; cloud bridge permissions), and tap <b>Continue / Allow</b>:<br/>" +
                 "<a href='" + webAppUrl + "' onclick=\"event.preventDefault(); " + openCenteredAuthPopup + "\" style='display:block; text-align:center; margin:8px 0; padding:9px; background:#16a34a; color:#ffffff; border-radius:8px; font-weight:bold; text-decoration:none; cursor:pointer;'>🔓 Authorize & Activate New Database</a>" +
                 "📄 <b>Google Sheet in Drive:</b> <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>Open Google Sheet</a>",
-        faHtml: "✅ <b>دیتابیس اختصاصی شما با موفقیت ساخته شد و در کادر آدرس بالا قرار گرفت!</b><br/>" +
+        faHtml: "✅ <b>دیتابیس اختصاصی شما با موفقیت ساخته شد و در کادر آدرس زیر قرار خواهد گرفت!</b><br/>" +
                 "⚠️ <b>فقط یک گام نهایی (تایید مجوز اجرا توسط گوگل):</b><br/>" +
-                "روی دکمه سبز زیر بزنید، در پنجره بازشده روی <b>Review Permissions &gt; Allow</b> کلیک کنید تا پنجره به‌صورت خودکار بسته شده و اتصال تکمیل شود:<br/>" +
+                "روی دکمه سبز زیر بزنید، در صفحه گوگل گزینه <b>Advanced &gt; Go to Trade5M_Engine</b> را انتخاب کرده، حتماً تیک <b>Select all</b> (هر دو دسترسی گوگل‌شیت و ارتباط با سرور) را بزنید و <b>Continue / Allow</b> را تایید کنید:<br/>" +
                 "<a href='" + webAppUrl + "' onclick=\"event.preventDefault(); " + openCenteredAuthPopup + "\" style='display:block; text-align:center; margin:8px 0; padding:9px; background:#16a34a; color:#ffffff; border-radius:8px; font-weight:bold; text-decoration:none; cursor:pointer;'>🔓 تایید مجوز و فعال‌سازی نهایی دیتابیس</a>" +
                 "📄 <b>فایل شیت در درایو:</b> <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>مشاهده Google Sheet</a>"
       };
