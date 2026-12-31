@@ -722,8 +722,8 @@
   </div>
 </div>
 
-<div id="conn-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) toggleConnModal(false)">
-  <div id="conn-modal-box" class="modal-box" style="border-color:#22c55e; max-width:650px;">
+<div id="conn-modal" class="modal-overlay" style="display:none; align-items:flex-start; padding-top:18px;" onclick="if(event.target===this) toggleConnModal(false)">
+  <div id="conn-modal-box" class="modal-box" style="border-color:#22c55e; max-width:650px; max-height:calc(100vh - 36px);">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:10px;">
       <h3 data-i18n="modal_sys_title" style="margin:0; color:#4ade80; font-size:15px;">⚙️ تنظیمات و وضعیت سیستم</h3>
       <button type="button" data-i18n="close_btn" onclick="toggleConnModal(false)" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:4px 10px; cursor:pointer; font-weight:bold;">بستن</button>
@@ -783,8 +783,8 @@
         </div>
       </div>
 
-      <div style="background:#0f172a; border:1px solid #4f46e5; border-radius:10px; padding:12px; margin-bottom:10px;">
-        <h4 data-i18n="sys_alert_sec" style="margin:0 0 8px 0; color:#fbbf24; font-size:12.5px;">🔔 تنظیمات هشدار، ویبره و بیدارسازی گوشی</h4>
+      <div style="background:#0f172a; border:1px solid #4f46e5; border-radius:10px; padding:12px;">
+        <h4 data-i18n="sys_alert_sec" style="margin:0 0 8px 0; color:#fbbf24; font-size:12.5px;">🔔 تنظیمات هشدار و پاکسازی</h4>
         <div class="grid-2">
           <div><label data-i18n="sys_sound_lbl">اعلان مرورگر و ویبره</label><select id="sound_enabled" onchange="requestNotifPerm(); onAnySettingChange();"><option data-i18n="opt_on_sound" value="true" selected>روشن (پخش اعلان و ویبره)</option><option data-i18n="opt_off" value="false">خاموش</option></select></div>
           <div><label data-i18n="sys_miss_lbl">هشدار موقعیت از دست رفته</label><select id="missed_alert" onchange="onAnySettingChange()"><option data-i18n="opt_on_miss" value="true" selected>روشن (اعلام فرصت‌ها)</option><option data-i18n="opt_off" value="false">خاموش</option></select></div>
@@ -792,18 +792,14 @@
         <div style="margin-top:8px;">
           <button type="button" id="btn-wake-test" data-i18n="btn_wake_test" onclick="testMobileAlertNow()" style="width:100%; padding:9px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">🔔 تست بیدارسازی گوشی (۱۰ ثانیه)</button>
         </div>
-      </div>
-
-      <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px 12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:11px; color:#cbd5e1; cursor:pointer;">
-            <input type="checkbox" id="db-conn-notif-chk" onchange="toggleDbConnNotif(this.checked)" style="width:15px; height:15px; margin:0; accent-color:#38bdf8;">
-            <span data-i18n="chk_db_notif">اعلان صوتی و ویبره هنگام قطع یا وصل شدن دیتابیس</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:9px; padding-top:8px; border-top:1px dashed #334155;">
+          <label style="display:flex; align-items:center; gap:5px; margin:0; font-size:10.5px; color:#cbd5e1; cursor:pointer; line-height:1.35;">
+            <input type="checkbox" id="db-conn-notif-chk" onchange="toggleDbConnNotif(this.checked)" style="width:14px; height:14px; margin:0; accent-color:#38bdf8; flex-shrink:0;">
+            <span data-i18n="chk_db_notif">اعلان صوتی و ویبره هنگام وصل شدن دیتابیس</span>
           </label>
-          <span id="db-conn-notif-badge" style="font-size:10.5px; color:#94a3b8;">غیرفعال</span>
-        </div>
-        <div id="wipe-db-wrapper" style="display:none; margin-top:9px; padding-top:9px; border-top:1px dashed #334155; justify-content:flex-end;">
-          <button type="button" id="btn-wipe-database" onclick="requestWipeFullDatabase()" style="width:auto; padding:5px 12px; background:rgba(127,29,29,0.32); color:#fca5a5; border:1px solid rgba(248,113,113,0.45); border-radius:6px; font-weight:bold; cursor:pointer; font-size:10.5px; box-shadow:none;">🧹 پاکسازی کامل دیتابیس</button>
+          <span id="wipe-db-wrapper" style="display:none; flex-shrink:0;">
+            <button type="button" id="btn-wipe-database" onclick="requestWipeFullDatabase()" style="width:auto; padding:4px 9px; background:rgba(127,29,29,0.32); color:#fca5a5; border:1px solid rgba(248,113,113,0.45); border-radius:6px; font-weight:bold; cursor:pointer; font-size:10px; white-space:nowrap; box-shadow:none;">🧹 پاکسازی کامل دیتابیس</button>
+          </span>
         </div>
       </div>
     </div>
@@ -811,13 +807,10 @@
     <div id="sys-subpanel-1" style="display:none;">
       <div id="tg-slot-modal">
         <div id="tg-conn-box" style="background:#0f172a; border:1px solid #0ea5e9; border-radius:10px; padding:12px; margin-bottom:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px; width:100%;">
-            <b data-i18n="sys_tg_sec" style="color:#38bdf8; font-size:12px;">📨 اتصال ربات گزارش‌دهنده تلگرام</b>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:6px; margin-bottom:6px; width:100%;">
+            <b data-i18n="sys_tg_sec" style="color:#38bdf8; font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📨 اتصال ربات گزارش‌دهنده تلگرام</b>
             <span id="tg-loading-pill" class="status-pill pill-purple"><span class="spin-mini"></span><span class="pill-text">...</span></span>
-            <div style="display:flex; align-items:center; gap:6px; margin-inline-start:auto;">
-              <span id="tg-box-badge" style="font-size:11px; color:#fca5a5;">🔴 متصل نیست</span>
-              <button type="button" data-i18n="btn_tg_guide" class="btn-help" style="background:#0ea5e9; color:#0f172a;" onclick="toggleTgGuide()">📘 راهنمای ساخت ربات</button>
-            </div>
+            <span id="tg-box-badge" style="font-size:10.5px; color:#fca5a5; white-space:nowrap; margin-inline-start:auto;">🔴 متصل نیست</span>
           </div>
           <div id="tg-guide-panel" class="help-box" style="border-color:#0ea5e9; margin-top:6px; margin-bottom:8px; display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #334155; padding-bottom:4px;">
@@ -838,19 +831,20 @@
             <div><label data-i18n="lbl_tg_token" style="line-height:1.35;">توکن ربات تلگرام (Bot Token)</label><input id="tg_token" class="ltr" type="password" placeholder="123456:ABC-DEF..." oninput="onAnySettingChange()"></div>
             <div><label data-i18n="lbl_tg_chat">شناسه عددی چت (Chat ID)</label><input id="tg_chat_id" class="ltr" type="text" placeholder="123456789" oninput="onAnySettingChange()"></div>
           </div>
-          <div class="grid-2">
-            <button type="button" data-i18n="btn_test_tg" class="btn-tg" onclick="testTelegram()">📨 تست و ثبت اتصال تلگرام</button>
-            <button type="button" data-i18n="btn_sim_sig" class="btn-sim" onclick="simulateSignal()">🧪 تست شبیه‌سازی سیگنال</button>
+          <div style="display:flex; align-items:stretch; gap:5px; margin-top:8px;">
+            <button type="button" data-i18n="btn_tg_guide" class="btn-help" style="flex:0 0 auto; width:auto; height:36px; margin:0; padding:0 8px; background:#0ea5e9; color:#0f172a; font-size:10px; border-radius:8px; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center;" onclick="toggleTgGuide()">📘 راهنمای ساخت ربات</button>
+            <button type="button" data-i18n="btn_test_tg" class="btn-tg" style="flex:1; min-width:0; height:36px; margin:0; padding:0 6px; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:inline-flex; align-items:center; justify-content:center;" onclick="testTelegram()">📨 تست و ثبت اتصال تلگرام</button>
+            <button type="button" data-i18n="btn_sim_sig" class="btn-sim" style="flex:1; min-width:0; height:36px; margin:0; padding:0 6px; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:inline-flex; align-items:center; justify-content:center;" onclick="simulateSignal()">🧪 تست شبیه‌سازی سیگنال</button>
           </div>
         </div>
       </div>
 
       <div id="api-slot-modal">
         <div id="api-conn-box" style="background:#0f172a; border:1px solid #f59e0b; border-radius:10px; padding:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-            <b data-i18n="api_box_title" style="color:#fbbf24; font-size:12px;">🔑 انتخاب صرافی و کلیدهای اتصال API</b>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:6px; margin-bottom:6px; width:100%;">
+            <b data-i18n="api_box_title" style="color:#fbbf24; font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🔑 انتخاب صرافی و کلیدهای API</b>
             <span id="api-loading-pill" class="status-pill pill-green"><span class="spin-mini"></span><span class="pill-text">...</span></span>
-            <span id="api-box-badge" style="font-size:11px; color:#fca5a5;">🔴 وارد نشده</span>
+            <span id="api-box-badge" style="font-size:10.5px; color:#fca5a5; white-space:nowrap; margin-inline-start:auto;">🔴 وارد نشده</span>
           </div>
           <div style="background:#1e293b; border:1px solid #334155; border-radius:8px; padding:8px; margin-bottom:8px; font-size:11px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
             <span><span data-i18n="ip_status_lbl">🌍 وضعیت IP فعلی شما:</span> <b id="user-ip-country" style="color:#38bdf8;">...</b></span>
@@ -2412,12 +2406,7 @@
 
   function initDbConnNotifUI() {
     const chk = document.getElementById("db-conn-notif-chk");
-    const badge = document.getElementById("db-conn-notif-badge");
     if (chk) chk.checked = dbConnNotifEnabled;
-    if (badge) {
-      badge.innerText = dbConnNotifEnabled ? L("active_word") : L("inactive_word");
-      badge.style.color = dbConnNotifEnabled ? "#4ade80" : "#94a3b8";
-    }
   }
 
   function toggleDbConnNotif(checked) {
