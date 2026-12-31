@@ -5472,13 +5472,23 @@
           }
         } catch (ePoll) {}
       };
+      const cleanupAutoPoll = () => {
+        clearInterval(autoCheckTimer);
+        window.removeEventListener("focus", wrappedVerifyFn);
+        document.removeEventListener("visibilitychange", wrappedVerifyFn);
+      };
+      const wrappedVerifyFn = async () => {
+        await verifyAndFinalizeNewDb();
+        if (window._autoPollDone) cleanupAutoPoll();
+      };
       window._autoPollDone = false;
-      window.addEventListener("focus", verifyAndFinalizeNewDb);
+      window.addEventListener("focus", wrappedVerifyFn);
+      document.addEventListener("visibilitychange", wrappedVerifyFn);
       const autoCheckTimer = setInterval(() => {
         pollTries++;
-        if (pollTries > 40) { clearInterval(autoCheckTimer); window.removeEventListener("focus", verifyAndFinalizeNewDb); return; }
-        verifyAndFinalizeNewDb();
-      }, 2500);
+        if (pollTries > 60) { cleanupAutoPoll(); return; }
+        wrappedVerifyFn();
+      }, 1500);
     } catch (err) {
       setAutoProvStatus(
         (isEnPipe ? "🔴 <b>Auto-creation error:</b> " : "🔴 <b>خطا در ساخت خودکار:</b> ") + (err.message || String(err)),
