@@ -765,6 +765,15 @@
   </div>
 </div>
 
+<!-- مودال ۴: باکس پیام و هشدار دوزبانه اختصاصی (جایگزین alert مرورگر بدون کلمه می‌گوید) -->
+<div id="app-alert-modal" class="modal-overlay" style="display:none; z-index:10002;" onclick="if(event.target===this) this.style.display='none'">
+  <div class="modal-box" style="border-color:#38bdf8; max-width:390px; text-align:center;">
+    <h4 id="app-alert-title" style="margin:0 0 8px 0; color:#fbbf24; font-size:14px;">⚠️ توجه</h4>
+    <p id="app-alert-msg" style="font-size:12px; line-height:1.8; color:#f8fafc; background:#0f172a; padding:11px; border-radius:8px; border:1px solid #334155; margin:0;"></p>
+    <button type="button" id="btn-app-alert-ok" onclick="document.getElementById('app-alert-modal').style.display='none'" style="margin-top:12px; padding:9px 28px; background:#0284c7; color:#ffffff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">OK</button>
+  </div>
+</div>
+
 <div id="conn-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) toggleConnModal(false)">
   <div class="modal-box" style="border-color:#22c55e; max-width:650px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:12px;">
@@ -1196,7 +1205,7 @@
         );
         startGatePendingAutoPoll(uid, fullName);
       } else {
-        setGateStatusMsg("⛔ شناسه شما در لیست کاربران مجاز ثبت نشده است؛ نام خود را وارد کرده و دکمه «بررسی مجوز / ثبت درخواست» را بزنید.", "#ef4444");
+        setGateStatusMsg(L("gate_not_registered"), "#ef4444");
       }
     } catch (e) {
       setGateStatusMsg("🔴 خطا در ارتباط با سرور بررسی مجوز. لطفاً اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.", "#ef4444");
@@ -6125,7 +6134,7 @@
 
     const totalShown = totWins + totLosses;
     if (totalShown === 0) {
-      alert("⚠️ هیچ معامله‌ای در لیست فعلی برای خروجی اکسل وجود ندارد.");
+      alert(L("alert_no_bt_excel"));
       return;
     }
 
@@ -6293,6 +6302,18 @@
   window.parseFloat = function(v) { return _origParseFloat(toEnDigitsStr(v)); };
   const _origParseInt = window.parseInt;
   window.parseInt = function(v, r) { return _origParseInt(toEnDigitsStr(v), r || 10); };
+
+  window.alert = function(msg) {
+    const m = document.getElementById("app-alert-modal");
+    if (!m) return;
+    const tEl = document.getElementById("app-alert-title");
+    const bEl = document.getElementById("app-alert-msg");
+    const okBtn = document.getElementById("btn-app-alert-ok");
+    if (tEl) tEl.innerText = L("alert_modal_title");
+    if (bEl) bEl.innerText = String(msg || "");
+    if (okBtn) okBtn.innerText = L("ok_btn");
+    m.style.display = "flex";
+  };
 
   function requestNotifPerm() {
     if ("Notification" in window && Notification.permission === "default") {
