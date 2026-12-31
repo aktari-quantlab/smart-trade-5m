@@ -86,6 +86,10 @@
     @keyframes spinMini { to { transform: rotate(360deg); } }
     .hourglass-spin { display: inline-block; font-size: 15px; animation: hourglassFlip 1.8s ease-in-out infinite; }
     @keyframes hourglassFlip { 0% { transform: rotate(0deg); } 45% { transform: rotate(180deg); } 50% { transform: rotate(180deg); } 95% { transform: rotate(360deg); } 100% { transform: rotate(360deg); } }
+    .live-pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); animation: livePulseRing 1.6s infinite; flex-shrink: 0; }
+    @keyframes livePulseRing { 0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); } 70% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); } 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); } }
+    .asset-card { position: relative; }
+    .asset-auto-badge { position: absolute; top: 4px; inset-inline-end: 5px; font-size: 11px; line-height: 1; opacity: 0.9; pointer-events: none; }
     #news-shield-bar.app-locked-no-db, .tabs.app-locked-no-db, #tab-1.app-locked-no-db, #tab-2.app-locked-no-db, #tab-3.app-locked-no-db { opacity: 0.42 !important; pointer-events: none !important; filter: grayscale(0.45); transition: opacity 0.25s ease; }
     #tab-0.app-locked-no-db > .card > :not(#initial-sync-banner), #tab-0.app-locked-no-db > #params-settings-card, #tab-0.app-locked-no-db > .card:nth-child(2) { opacity: 0.42 !important; pointer-events: none !important; filter: grayscale(0.45); transition: opacity 0.25s ease; }
     #initial-sync-banner { opacity: 1 !important; pointer-events: auto !important; filter: none !important; }
@@ -384,12 +388,22 @@
 
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-        <h4 data-i18n="open_pos_title" style="margin:0; color:#38bdf8;">⚡ پوزیشن‌های باز فعال</h4>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h4 data-i18n="open_pos_title" style="margin:0; color:#38bdf8;">⚡ پوزیشن‌های باز فعال</h4>
+          <span id="trade-action-live-pill" style="display:none; align-items:center; gap:5px; background:rgba(2,132,199,0.18); border:1px solid #38bdf8; color:#7dd3fc; border-radius:6px; padding:3px 8px; font-size:10.5px; font-weight:bold;">
+            <span class="hourglass-spin" style="font-size:12px;">⏳</span>
+            <span id="trade-action-live-text">...</span>
+          </span>
+        </div>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <button type="button" data-i18n="btn_start_trade" onclick="openStartTradeModal()" style="background:#16a34a; color:white; border:none; border-radius:6px; padding:5px 10px; font-weight:bold; cursor:pointer; font-size:11px;">🚀 باز کردن / شروع ترید</button>
           <button type="button" data-i18n="btn_close_pos" onclick="openClosePositionsModal()" style="background:#dc2626; color:white; border:none; border-radius:6px; padding:5px 10px; font-weight:bold; cursor:pointer; font-size:11px;">🛑 بستن پوزیشن‌ها / توقف</button>
           <span id="open-pos-count" style="font-size:11px; background:#0f172a; padding:4px 8px; border-radius:6px; color:#fbbf24;">0 پوزیشن فعال</span>
         </div>
+      </div>
+      <div id="active-auto-monitor-strip" style="display:none; align-items:center; gap:7px; background:rgba(20,83,45,0.45); border:1px solid rgba(74,222,128,0.45); color:#86efac; border-radius:7px; padding:5px 10px; margin-bottom:8px; font-size:11px; font-weight:bold; flex-wrap:wrap;">
+        <span class="live-pulse-dot"></span>
+        <span id="active-auto-monitor-text"></span>
       </div>
       <div style="overflow-x:auto; width:100%;">
         <table style="margin-top:0;">
@@ -1331,6 +1345,94 @@
     return Number(lastMarketData.current_price || 0);
   }
 
+  let tradeActionPillTimer = null;
+  let pendingTradeLocks = { auto5: false, singles: new Object(), missedIds: new Set() };
+
+  function setTradeActionLivePill(active, isClosing) {
+    const pill = document.getElementById("trade-action-live-pill");
+    const txt = document.getElementById("trade-action-live-text");
+    if (!pill || !txt) return;
+    clearInterval(tradeActionPillTimer);
+    if (!active) {
+      pill.style.display = "none";
+      return;
+    }
+    if (isClosing) {
+      pill.style.background = "rgba(180,83,9,0.22)";
+      pill.style.borderColor = "#f59e0b";
+      pill.style.color = "#fde68a";
+      txt.innerText = L("trade_close_proc");
+      pill.style.display = "inline-flex";
+      tradeActionPillTimer = setTimeout(() => { pill.style.display = "none"; }, 4500);
+    } else {
+      pill.style.background = "rgba(2,132,199,0.18)";
+      pill.style.borderColor = "#38bdf8";
+      pill.style.color = "#7dd3fc";
+      let stepIdx = 1;
+      txt.innerText = L("trade_proc_step1");
+      pill.style.display = "inline-flex";
+      tradeActionPillTimer = setInterval(() => {
+        stepIdx++;
+        if (stepIdx === 2) {
+          txt.innerText = L("trade_proc_step2");
+        } else {
+          clearInterval(tradeActionPillTimer);
+          pill.style.display = "none";
+        }
+      }, 2200);
+    }
+  }
+
+  function updateActiveAutoMonitorDisplay() {
+    const strip = document.getElementById("active-auto-monitor-strip");
+    const txtEl = document.getElementById("active-auto-monitor-text");
+    const s = window.latestFullSettings || new Object();
+    const activePos = Array.isArray(lastOpenPositions) ? lastOpenPositions.filter(p => p && p.status === "OPEN") : new Array();
+    const isAuto5On = (s.auto_5_active === true) || pendingTradeLocks.auto5 || activePos.some(p => p.source_type === "AUTO_5");
+
+    const singleMap = s.single_auto_map || new Object();
+    const mktDefs = new Array(
+      { key: "BTC", lbl: "₿ BTC" },
+      { key: "GOLD", lbl: "🪙 GOLD" },
+      { key: "OIL", lbl: "🛢️ OIL" },
+      { key: "SP500", lbl: "📈 S&P 500" },
+      { key: "USDJPY", lbl: "💱 USD/JPY" }
+    );
+    const activeSingles = mktDefs.filter(m =>
+      Boolean(singleMap[m.key]) ||
+      Boolean(pendingTradeLocks.singles[m.key]) ||
+      activePos.some(p => p.source_type === ("AUTO_SINGLE_" + m.key))
+    );
+
+    mktDefs.forEach(m => {
+      const card = document.getElementById("card-asset-" + m.key.toLowerCase());
+      if (!card) return;
+      let bdg = card.querySelector(".asset-auto-badge");
+      const showBot = isAuto5On || activeSingles.some(x => x.key === m.key);
+      if (showBot) {
+        if (!bdg) {
+          bdg = document.createElement("span");
+          bdg.className = "asset-auto-badge";
+          bdg.textContent = "🤖";
+          card.appendChild(bdg);
+        }
+      } else if (bdg) {
+        bdg.remove();
+      }
+    });
+
+    if (!strip || !txtEl) return;
+    if (isAuto5On) {
+      txtEl.innerText = L("auto_mon_5_lbl");
+      strip.style.display = "flex";
+    } else if (activeSingles.length > 0) {
+      txtEl.innerText = L("auto_mon_1_prefix") + " " + activeSingles.map(x => x.lbl).join(" | ");
+      strip.style.display = "flex";
+    } else {
+      strip.style.display = "none";
+    }
+  }
+
   function openStartTradeModal() {
     enforceAllRules();
     const symVal = document.getElementById("symbol").value;
@@ -1349,14 +1451,15 @@
       btnStart.disabled = false;
       btnStart.style.opacity = "1";
       btnStart.style.cursor = "pointer";
+      btnStart.innerText = L("modal_start_btn");
     }
 
     const lastSetStart = window.latestFullSettings || new Object();
     const hasOpenAuto5Pos = Array.isArray(lastOpenPositions) && lastOpenPositions.some(p => p && p.status === "OPEN" && p.source_type === "AUTO_5");
-    const isAuto5AlreadyRunning = (lastSetStart.auto_5_active === true) || hasOpenAuto5Pos;
+    const isAuto5AlreadyRunning = (lastSetStart.auto_5_active === true) || pendingTradeLocks.auto5 || hasOpenAuto5Pos;
     const singleMapStart = lastSetStart.single_auto_map || new Object();
     const targetAssetStart = getTargetAssetFromMode(symVal);
-    const isSingleAlreadyRunning = !isMulti && isAuto && (Boolean(singleMapStart[targetAssetStart]) || (Array.isArray(lastOpenPositions) && lastOpenPositions.some(p => p && p.status === "OPEN" && p.source_type === ("AUTO_SINGLE_" + targetAssetStart))));
+    const isSingleAlreadyRunning = !isMulti && isAuto && (Boolean(singleMapStart[targetAssetStart]) || Boolean(pendingTradeLocks.singles[targetAssetStart]) || (Array.isArray(lastOpenPositions) && lastOpenPositions.some(p => p && p.status === "OPEN" && p.source_type === ("AUTO_SINGLE_" + targetAssetStart))));
 
     if (isAuto && isAuto5AlreadyRunning) {
       const warnTitle = isMulti ? L("already_active_auto5_title") : L("already_active_single_title");
@@ -1390,6 +1493,8 @@
     const seenPendingKeys = new Set();
     const allPending = (lastMissedSignals || new Array()).filter(m => {
       if (!m || (m.outcome && String(m.outcome).toUpperCase() !== "PENDING")) return false;
+      const mIdChk = String(m.id || m.time || "");
+      if (mIdChk && pendingTradeLocks.missedIds.has(mIdChk)) return false;
       const uKey = String(m.symbol || "") + "_" + String(m.side || "") + "_" + String(m.tf_used || "") + "_" + String(m.entry || "");
       if (seenPendingKeys.has(uKey)) return false;
       seenPendingKeys.add(uKey);
@@ -1501,9 +1606,17 @@
   }
 
   async function confirmStartTrade() {
+    const btnStartConf = document.getElementById("btn-confirm-start-trade");
+    if (btnStartConf && btnStartConf.disabled) return;
     const isAuto = document.getElementById("auto").value === "true";
     const sym = document.getElementById("symbol").value;
     const isMulti = sym.startsWith("AUTO_5") || sym.startsWith("PAPER_5");
+
+    if (btnStartConf) {
+      btnStartConf.disabled = true;
+      btnStartConf.style.opacity = "0.55";
+      btnStartConf.innerText = "⏳ " + L("trade_proc_step1");
+    }
 
     if (!isMulti && !isAuto) {
       const checkedBoxes = Array.from(document.querySelectorAll(".manual-pick-chk:checked"));
@@ -1567,6 +1680,8 @@
         });
         const nowIsoShort = new Date().toISOString().slice(0, 16).replace("T", " ");
         const openedIdsSet = new Set(selectedOrders.map(o => String(o.missed_id || "")));
+        openedIdsSet.forEach(idVal => { if (idVal) pendingTradeLocks.missedIds.add(idVal); });
+        setTradeActionLivePill(true, false);
         lastMissedSignals = (lastMissedSignals || new Array()).filter(m => !openedIdsSet.has(String(m.id || m.time || "")));
 
         const optimisticNewPos = selectedOrders.map(ord => {
@@ -1622,6 +1737,18 @@
     const autoCheckedBoxes = Array.from(document.querySelectorAll(".manual-pick-chk:checked"));
     const autoPicks = window.currentProfitableManualPicks || new Array();
     document.getElementById("start-trade-modal").style.display = "none";
+    window.latestFullSettings = window.latestFullSettings || new Object();
+    if (isMulti) {
+      pendingTradeLocks.auto5 = true;
+      window.latestFullSettings.auto_5_active = true;
+    } else {
+      const aKeyLock = getTargetAssetFromMode(sym);
+      pendingTradeLocks.singles[aKeyLock] = true;
+      window.latestFullSettings.single_auto_map = window.latestFullSettings.single_auto_map || new Object();
+      window.latestFullSettings.single_auto_map[aKeyLock] = true;
+    }
+    setTradeActionLivePill(true, false);
+    updateActiveAutoMonitorDisplay();
     await save(true);
     if (USER_GSHEET_URL) {
       if (autoCheckedBoxes.length > 0) {
@@ -1765,7 +1892,7 @@
 
     // بخش ۱: سبد هوشمند ۵ بازاری (فقط زمانی که کاربر آن را شروع کرده یا پوزیشن باز ۵ بازاری داشته باشد نمایش داده می‌شود)
     const auto5Positions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === "AUTO_5");
-    const auto5Active = (lastSet.auto_5_active === true) || (auto5Positions.length > 0);
+    const auto5Active = (lastSet.auto_5_active === true) || pendingTradeLocks.auto5 || (auto5Positions.length > 0);
 
     if (auto5Active) {
       const auto5ScopeTitle = L("scope_auto5_name");
@@ -1870,8 +1997,10 @@
               body: JSON.stringify({ action: "stop_auto_scope", scope: scopeKey === "AUTO_5" ? "AUTO_5" : "SINGLE", asset: scopeKey })
             });
           }
+          setTradeActionLivePill(true, true);
           window.latestFullSettings = window.latestFullSettings || new Object();
           if (scopeKey === "AUTO_5") {
+            pendingTradeLocks.auto5 = false;
             window.latestFullSettings.auto_5_active = false;
             window.latestFullSettings.single_auto_map = new Object();
             (lastOpenPositions || new Array()).forEach(p => {
@@ -1882,9 +2011,11 @@
               }
             });
           } else {
+            pendingTradeLocks.singles[scopeKey] = false;
             window.latestFullSettings.single_auto_map = window.latestFullSettings.single_auto_map || new Object();
             window.latestFullSettings.single_auto_map[scopeKey] = false;
           }
+          updateActiveAutoMonitorDisplay();
           showSaveToast("🛑 معاملات خودکار " + cleanScopeName + " متوقف شد");
           await syncAll();
           openClosePositionsModal();
@@ -1912,6 +2043,7 @@
       async () => {
         if (!USER_GSHEET_URL) return;
         document.getElementById("close-pos-modal").style.display = "none";
+        setTradeActionLivePill(true, true);
         const closeKeysSet = new Set(itemsToClose.map(p => String(p.symbol) + "_" + String(p.open_time || "")));
         lastOpenPositions = (lastOpenPositions || new Array()).filter(p => !closeKeysSet.has(String(p.symbol) + "_" + String(p.open_time || "")));
         if (window.latestAllStateSnapshot) {
@@ -4305,6 +4437,12 @@
     evaluateIncrementalStrategyAudit();
     const posList = Array.isArray(all.open_positions) ? all.open_positions.filter(p => p && p.status === "OPEN") : new Array();
     lastOpenPositions = posList;
+    if (all.settings) {
+      if (all.settings.auto_5_active === true) pendingTradeLocks.auto5 = false;
+      const srvSMap = all.settings.single_auto_map || new Object();
+      Object.keys(srvSMap).forEach(k => { if (srvSMap[k]) pendingTradeLocks.singles[k] = false; });
+    }
+    updateActiveAutoMonitorDisplay();
     document.getElementById("open-pos-count").innerText = L("active_count_fmt", { n: posList.length });
     const posBody = document.getElementById("open-pos-body");
     const openPosSig = JSON.stringify(posList.map(p => [p.open_time, p.symbol, p.side, p.sl, p.tp, p.margin, p.partial_done]));
