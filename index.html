@@ -5426,16 +5426,6 @@
       if (dbUrlInput) dbUrlInput.value = webAppUrl;
       setConnectDbButtonDisabled(false);
       updateDbBadge(false, isEnPipe ? "🟡 Awaiting Google permission..." : "🟡 در انتظار تایید مجوز گوگل...", false);
-      const modalSlotNow = document.getElementById("db-slot-modal");
-      const dbCardNow = document.getElementById("db-conn-card");
-      if (modalSlotNow && dbCardNow) modalSlotNow.appendChild(dbCardNow);
-      applyNoDatabaseLockState(false);
-      const syncBannerEl = document.getElementById("initial-sync-banner");
-      if (syncBannerEl) {
-        initialSyncCurrentStep = 1;
-        renderInitialSyncStepUI();
-        syncBannerEl.style.display = "flex";
-      }
       window.latestAutoProvState = {
         borderColor: "#fbbf24",
         enHtml: "✅ <b>Your private database has been created and placed in the connection field above!</b><br/>" +
