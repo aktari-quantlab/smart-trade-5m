@@ -84,6 +84,11 @@
     .pill-purple { background: rgba(168, 85, 247, 0.16); border: 1px solid #a855f7; color: #d8b4fe; }
     .spin-mini { width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); border-top-color: currentColor; animation: spinMini 0.7s linear infinite; }
     @keyframes spinMini { to { transform: rotate(360deg); } }
+    .hourglass-spin { display: inline-block; font-size: 15px; animation: hourglassFlip 1.8s ease-in-out infinite; }
+    @keyframes hourglassFlip { 0% { transform: rotate(0deg); } 45% { transform: rotate(180deg); } 50% { transform: rotate(180deg); } 95% { transform: rotate(360deg); } 100% { transform: rotate(360deg); } }
+    .app-locked-no-db { opacity: 0.42 !important; pointer-events: none !important; filter: grayscale(0.45); transition: opacity 0.25s ease; }
+    .sys-subtab-btn { flex: 1; padding: 8px 6px; background: #0f172a; color: #94a3b8; border: 1px solid #334155; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; box-shadow: none !important; }
+    .sys-subtab-btn.active { background: #0284c7; color: #ffffff; border-color: #38bdf8; }
     @keyframes pulseWait { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.92); } }
     .outcome-icon { display: inline-flex; align-items: center; justify-content: center; font-size: 15px; cursor: help; }
     .outcome-wait { animation: pulseWait 1.6s ease-in-out infinite; }
@@ -332,9 +337,14 @@
         </ul>
       </div>
 
-      <div id="initial-sync-banner" style="display:none; align-items:center; justify-content:center; gap:8px; background:rgba(2,132,199,0.16); border:1px solid #38bdf8; color:#7dd3fc; border-radius:8px; padding:8px 12px; margin-bottom:10px; font-size:11.5px; font-weight:bold; text-align:center;">
-        <span class="spin-mini" style="width:13px; height:13px; flex-shrink:0;"></span>
-        <span id="initial-sync-banner-text">⏳ در حال دریافت و همگام‌سازی قیمت‌های زنده، اخبار و نمودارها از سرور ابری...</span>
+      <div id="initial-sync-banner" style="display:none; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:rgba(2,132,199,0.16); border:1.5px solid #38bdf8; color:#7dd3fc; border-radius:9px; padding:9px 12px; margin-bottom:10px; font-size:11.5px; font-weight:bold; text-align:center;">
+        <div style="display:flex; align-items:center; justify-content:center; gap:7px;">
+          <span class="hourglass-spin" style="flex-shrink:0;">⏳</span>
+          <span id="initial-sync-banner-text">در حال برقراری ارتباط...</span>
+        </div>
+        <div style="width:100%; max-width:340px; height:5px; background:#0f172a; border-radius:4px; overflow:hidden; border:1px solid #334155;">
+          <div id="initial-sync-progress-bar" style="width:25%; height:100%; background:linear-gradient(90deg, #0284c7, #38bdf8); transition:width 0.45s ease;"></div>
+        </div>
       </div>
       <div id="assets-cards-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap:8px; margin-bottom:10px;">
         <div id="card-asset-btc" class="asset-card selected-asset" onclick="setChartAsset('BTC', true, true)">
@@ -490,68 +500,6 @@
             <option data-i18n="opt_auto_off" value="false">خاموش (دستی)</option>
             <option data-i18n="opt_auto_on" value="true" selected>روشن (اجرای خودکار)</option>
           </select>
-        </div>
-      </div>
-
-      <div id="tg-slot-main">
-        <div id="tg-conn-box" style="background:#0f172a; border:1px solid #0ea5e9; border-radius:10px; padding:12px; margin-top:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px; width:100%;">
-            <b data-i18n="sys_tg_sec" style="color:#38bdf8; font-size:12px;">📨 اتصال ربات گزارش‌دهنده تلگرام</b>
-            <span id="tg-loading-pill" class="status-pill pill-purple"><span class="spin-mini"></span><span class="pill-text">...</span></span>
-            <div style="display:flex; align-items:center; gap:6px; margin-inline-start:auto;">
-              <span id="tg-box-badge" style="font-size:11px; color:#fca5a5;">🔴 متصل نیست</span>
-              <button type="button" data-i18n="btn_tg_guide" class="btn-help" style="background:#0ea5e9; color:#0f172a;" onclick="toggleTgGuide()">📘 راهنمای ساخت ربات</button>
-            </div>
-          </div>
-
-          <div id="tg-guide-panel" class="help-box" style="border-color:#0ea5e9; margin-top:6px; margin-bottom:8px; display:none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #334155; padding-bottom:4px;">
-              <b style="color:#38bdf8; font-size:12px;">🤖 آموزش گام‌به‌گام ساخت ربات تلگرام و دریافت Token و Chat ID</b>
-              <button type="button" onclick="toggleTgGuide()" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer; font-size:10.5px;">بستن</button>
-            </div>
-            <ol style="margin:0; padding-right:18px; line-height:1.85; font-size:11.5px;">
-              <li><b>مرحله ۱ (ساخت ربات و دریافت Bot Token):</b> در تلگرام عبارت <code>@BotFather</code> (با تیک آبی) را جستجو و باز کنید و دکمه <b>Start</b> را بزنید.</li>
-              <li>دستور <code>/newbot</code> را ارسال کنید. سپس یک نام دلخواه برای ربات (مثلاً <code>My Trade Alert</code>) بفرستید.</li>
-              <li>در ادامه یک نام کاربری انگلیسی که حتماً به کلمه <code>bot</code> ختم شود (مثلاً <code>AliTrade2026_bot</code>) ارسال کنید. بلافاصله پیام تبریک حاوی یک کد طولانی (مانند <code>7123456789:AAH...</code>) نمایش داده می‌شود؛ آن را کپی کرده و در کادر <b>«توکن ربات تلگرام (Bot Token)»</b> قرار دهید.</li>
-              <li><b>مرحله ۲ (فعال‌سازی ربات شخصی):</b> در همان پیام <code>@BotFather</code> روی لینک آبی ربات خودتان (<code>t.me/YourBotName</code>) کلیک کنید و حتماً دکمه <b>Start</b> را در ربات جدید بزنید (اگر استارت نزنید، تلگرام اجازه ارسال پیام به شما را نمی‌دهد).</li>
-              <li><b>مرحله ۳ (دریافت شناسه عددی Chat ID):</b> در تلگرام ربات <code>@userinfobot</code> را جستجو و <b>Start</b> کنید؛ این ربات بلافاصله عدد <b>Id</b> شما (مثلاً <code>123456789</code>) را نمایش می‌دهد. آن عدد را کپی کرده و در کادر <b>«شناسه عددی چت (Chat ID)»</b> وارد نمایید.</li>
-              <li><b>مرحله ۴ (تست اتصال):</b> گزینه «ارسال گزارش به تلگرام» را روی <b>روشن</b> بگذارید و دکمه <b>«📨 تست و ثبت اتصال تلگرام»</b> را بزنید تا پیام تایید برایتان ارسال شود.</li>
-            </ol>
-          </div>
-
-          <div class="grid-3">
-            <div><label data-i18n="lbl_tg_send">ارسال گزارش به تلگرام</label><select id="tg_enabled" onchange="onAnySettingChange()"><option data-i18n="opt_off" value="false" selected>خاموش</option><option data-i18n="active_word" value="true">روشن</option></select></div>
-            <div><label data-i18n="lbl_tg_token" style="line-height:1.35;">توکن ربات تلگرام (Bot Token)</label><input id="tg_token" class="ltr" type="password" placeholder="123456:ABC-DEF..." oninput="onAnySettingChange()"></div>
-            <div><label data-i18n="lbl_tg_chat">شناسه عددی چت (Chat ID)</label><input id="tg_chat_id" class="ltr" type="text" placeholder="123456789" oninput="onAnySettingChange()"></div>
-          </div>
-          <div class="grid-2">
-            <button type="button" data-i18n="btn_test_tg" class="btn-tg" onclick="testTelegram()">📨 تست و ثبت اتصال تلگرام</button>
-            <button type="button" data-i18n="btn_sim_sig" class="btn-sim" onclick="simulateSignal()">🧪 تست شبیه‌سازی سیگنال</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="api-slot-main">
-        <div id="api-conn-box" style="background:#0f172a; border:1px solid #f59e0b; border-radius:10px; padding:12px; margin-top:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-            <b data-i18n="api_box_title" style="color:#fbbf24; font-size:12px;">🔑 انتخاب صرافی و کلیدهای اتصال API</b>
-            <span id="api-loading-pill" class="status-pill pill-green"><span class="spin-mini"></span><span class="pill-text">در حال بررسی قوانین صرافی و IP</span></span>
-            <span id="api-box-badge" style="font-size:11px; color:#fca5a5;">🔴 وارد نشده</span>
-          </div>
-          <div style="background:#1e293b; border:1px solid #334155; border-radius:8px; padding:8px; margin-bottom:8px; font-size:11px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
-            <span><span data-i18n="ip_status_lbl">🌍 وضعیت IP فعلی شما:</span> <b id="user-ip-country" style="color:#38bdf8;">...</b></span>
-            <span id="exchange-5mkt-support" data-i18n="ex_5mkt_ok" style="color:#4ade80;">✅ پشتیبانی کامل از هر ۵ بازار</span>
-          </div>
-          <label data-i18n="lbl_ex_select">انتخاب صرافی معاملاتی</label>
-          <select id="exchange_select" onchange="onExchangeSelectChange()">
-            <option data-i18n="opt_ex_bingx" value="BINGX">صرافی بینگ‌ایکس (BingX) — پشتیبانی کامل ۵ بازار + حساب مجازی VST و واقعی USDT (نیازمند VPN غیرایران)</option>
-            <option data-i18n="opt_ex_paper" value="PAPER" selected>شبیه‌ساز داخلی ابری ($100 مجازی) — تمرین بدون نیاز به صرافی، API و فیلترشکن</option>
-          </select>
-          <div id="api-keys-inputs">
-            <label data-i18n="lbl_api_key">کلید API صرافی</label><input id="api_key" class="ltr" type="password" placeholder="API Key" oninput="onAnySettingChange()">
-            <label data-i18n="lbl_api_sec">کلید Secret صرافی</label><input id="api_secret" class="ltr" type="password" placeholder="Secret Key" oninput="onAnySettingChange()">
-          </div>
-          <button type="button" data-i18n="btn_reg_api" class="btn-primary" style="margin-top:10px; background:#16a34a;" onclick="registerExchangeApi()">🔐 بررسی قوانین صرافی، کنترل IP و ثبت اتصال</button>
         </div>
       </div>
 
@@ -776,79 +724,157 @@
 
 <div id="conn-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) toggleConnModal(false)">
   <div class="modal-box" style="border-color:#22c55e; max-width:650px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:10px;">
       <h3 data-i18n="modal_sys_title" style="margin:0; color:#4ade80; font-size:15px;">⚙️ تنظیمات و وضعیت سیستم</h3>
       <button type="button" data-i18n="close_btn" onclick="toggleConnModal(false)" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:4px 10px; cursor:pointer; font-weight:bold;">بستن</button>
     </div>
 
-    <div style="background:#0f172a; border:1px solid #4f46e5; border-radius:10px; padding:12px; margin-bottom:12px;">
-      <h4 data-i18n="sys_alert_sec" style="margin:0 0 8px 0; color:#fbbf24; font-size:12.5px;">🔔 تنظیمات هشدار، ویبره و بیدارسازی گوشی</h4>
-      <div class="grid-2">
-        <div><label data-i18n="sys_sound_lbl">اعلان مرورگر و ویبره</label><select id="sound_enabled" onchange="requestNotifPerm(); onAnySettingChange();"><option data-i18n="opt_on_sound" value="true" selected>روشن (پخش اعلان و ویبره)</option><option data-i18n="opt_off" value="false">خاموش</option></select></div>
-        <div><label data-i18n="sys_miss_lbl">هشدار موقعیت از دست رفته</label><select id="missed_alert" onchange="onAnySettingChange()"><option data-i18n="opt_on_miss" value="true" selected>روشن (اعلام فرصت‌ها)</option><option data-i18n="opt_off" value="false">خاموش</option></select></div>
-      </div>
-      <div style="margin-top:8px;">
-        <button type="button" id="btn-wake-test" data-i18n="btn_wake_test" onclick="testMobileAlertNow()" style="width:100%; padding:9px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">🔔 تست بیدارسازی گوشی (۱۰ ثانیه)</button>
-      </div>
+    <div style="display:flex; gap:6px; margin-bottom:10px;">
+      <button type="button" class="sys-subtab-btn active" data-i18n="sys_tab_db_api" onclick="switchSysSubTab(0)">🗄️ دیتابیس و صرافی</button>
+      <button type="button" class="sys-subtab-btn" data-i18n="sys_tab_tg_alert" onclick="switchSysSubTab(1)">📨 تلگرام و هشدارها</button>
+      <button type="button" class="sys-subtab-btn" data-i18n="sys_tab_tz_maint" onclick="switchSysSubTab(2)">🕒 زمان و نگهداری</button>
     </div>
 
-    <div style="background:#0f172a; border:1px solid #0284c7; border-radius:10px; padding:12px; margin-bottom:12px;">
-      <h4 data-i18n="sys_tz_sec" style="margin:0 0 8px 0; color:#38bdf8; font-size:12.5px;">🕒 تنظیمات منطقه زمانی و نوع تقویم نمایشی (بدون تغییر در دیتابیس)</h4>
-      <div class="grid-2">
-        <div>
-          <label data-i18n="sys_tz_lbl">منطقه زمانی نمایش ساعت‌ها</label>
-          <select id="display_timezone" onchange="onDisplayTimePrefsChange()">
-            <option data-i18n="tz_utc" value="UTC" selected>🌐 زمان فعلی سیستم (UTC)</option>
-            <option data-i18n="tz_tehran" value="Asia/Tehran">🇮🇷 تهران (ایران — +03:30)</option>
-            <option data-i18n="tz_dubai" value="Asia/Dubai">🇦🇪 دبی (امارات — +04:00)</option>
-            <option data-i18n="tz_istanbul" value="Europe/Istanbul">🇹🇷 استانبول (ترکیه — +03:00)</option>
-            <option data-i18n="tz_london" value="Europe/London">🇬🇧 لندن (انگلیس — GMT/BST)</option>
-            <option data-i18n="tz_berlin" value="Europe/Berlin">🇩🇪 فرانکفورت / آمستردام (اروپا)</option>
-            <option data-i18n="tz_ny" value="America/New_York">🇺🇸 نیویورک (بازار آمریکا — EST)</option>
-            <option data-i18n="tz_tokyo" value="Asia/Tokyo">🇯🇵 توکیو (ژاپن — +09:00)</option>
-          </select>
-        </div>
-        <div>
-          <label data-i18n="sys_cal_lbl">نوع تقویم تاریخ (نمایش و اکسل)</label>
-          <button type="button" id="btn-toggle-calendar" onclick="toggleDisplayCalendar()" style="width:100%; height:36px; margin-top:0; background:#1e293b; color:#fbbf24; border:2px solid #38bdf8; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">📅 تقویم میلادی (روز-ماه)</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="db-slot-modal">
-      <div class="card" id="db-conn-card" style="border: 1px solid #fbbf24;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; width:100%;">
-          <b data-i18n="sys_db_sec" style="color:#fbbf24; font-size:13px;">🗄️ اتصال دیتابیس اختصاصی</b>
-          <span id="db-loading-pill" class="status-pill pill-blue"><span class="spin-mini"></span><span class="pill-text">...</span></span>
-          <div style="display:flex; gap:6px; align-items:center; margin-inline-start:auto;">
-            <span id="db-status-badge" style="font-size:11px; padding:3px 8px; border-radius:6px; background:#450a0a; color:#fca5a5;">🔴 متصل نیست</span>
+    <div id="sys-subpanel-0">
+      <div id="db-slot-modal">
+        <div class="card" id="db-conn-card" style="border: 1.5px solid #fbbf24; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; width:100%;">
+            <b data-i18n="sys_db_sec" style="color:#fbbf24; font-size:13px;">🗄️ اتصال دیتابیس اختصاصی</b>
+            <span id="db-loading-pill" class="status-pill pill-blue"><span class="spin-mini"></span><span class="pill-text">...</span></span>
+            <div style="display:flex; gap:6px; align-items:center; margin-inline-start:auto;">
+              <span id="db-status-badge" style="font-size:11px; padding:3px 8px; border-radius:6px; background:#450a0a; color:#fca5a5;">🔴 متصل نیست</span>
+            </div>
+          </div>
+          <div id="db-initial-guide-box" style="margin-top:8px; background:rgba(2,132,199,0.14); border:1px solid #38bdf8; border-radius:8px; padding:9px 11px; font-size:11.5px; line-height:1.75; color:#e0f2fe;">
+            <b data-i18n="db_setup_title" style="color:#38bdf8; display:block; margin-bottom:2px;">🗄️ راه‌اندازی دیتابیس اختصاصی شما</b>
+            <span data-i18n="db_setup_desc">برای دریافت قیمت‌های زنده، ذخیره امن تنظیمات و فعال‌سازی کامل امکانات برنامه، ابتدا با زدن دکمه زیر دیتابیس شخصی خود را در گوگل ایجاد و متصل نمایید.</span>
+          </div>
+          <div id="auto-provision-wrapper" style="margin-top:8px; margin-bottom:10px; background:#1e293b; border:1px solid #38bdf8; border-radius:8px; padding:10px;">
+            <button type="button" id="btn-auto-provision-google" data-i18n="btn_auto_google" onclick="startGoogleAutoProvision()" style="width:100%; padding:10px; background:linear-gradient(90deg, #0284c7, #2563eb); color:#ffffff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">🔐 ساخت خودکار گوگل‌شیت و اتصال با حساب گوگل</button>
+            <div id="auto-provision-status" style="display:none; margin-top:8px; font-size:11px; line-height:1.8; color:#e2e8f0; background:#0f172a; border:1px solid #334155; border-radius:7px; padding:8px;"></div>
+          </div>
+          <label data-i18n="lbl_webapp_url" style="color:#fbbf24;">آدرس اتصال دیتابیس اختصاصی (Web App URL):</label>
+          <div style="display:flex; width:100%; margin-top:4px; gap:4px; align-items:stretch;">
+            <button type="button" id="btn-copy-db-url" onclick="copyCustomDbUrl()" title="کپی آدرس / Copy URL" style="width:28px; min-width:28px; flex-shrink:0; padding:0; background:#334155; color:#38bdf8; border:1px solid #475569; border-radius:7px; font-weight:bold; cursor:pointer; font-size:12.5px; display:inline-flex; align-items:center; justify-content:center;">📋</button>
+            <input id="custom_db_url" class="ltr" type="text" readonly onfocus="this.dataset.userInspecting='1'" onblur="delete this.dataset.userInspecting" placeholder="---" style="flex:1; min-width:0; margin-top:0; overflow-x:auto; text-overflow:clip; background:#1e293b; color:#cbd5e1; cursor:text;">
           </div>
         </div>
-        <div id="auto-provision-wrapper" style="margin-top:8px; margin-bottom:10px; background:#1e293b; border:1px solid #38bdf8; border-radius:8px; padding:10px;">
-          <button type="button" id="btn-auto-provision-google" data-i18n="btn_auto_google" onclick="startGoogleAutoProvision()" style="width:100%; padding:10px; background:linear-gradient(90deg, #0284c7, #2563eb); color:#ffffff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">🔐 ساخت خودکار گوگل‌شیت و اتصال با حساب گوگل</button>
-          <div id="auto-provision-status" style="display:none; margin-top:8px; font-size:11px; line-height:1.8; color:#e2e8f0; background:#0f172a; border:1px solid #334155; border-radius:7px; padding:8px;"></div>
-        </div>
-        <label data-i18n="lbl_webapp_url" style="color:#fbbf24;">آدرس اتصال دیتابیس اختصاصی (Web App URL):</label>
-        <div style="display:flex; width:100%; margin-top:4px; gap:4px; align-items:stretch;">
-          <button type="button" id="btn-copy-db-url" onclick="copyCustomDbUrl()" title="کپی آدرس / Copy URL" style="width:26px; min-width:26px; flex-shrink:0; padding:0; background:#334155; color:#38bdf8; border:1px solid #475569; border-radius:7px; font-weight:bold; cursor:pointer; font-size:12.5px; display:inline-flex; align-items:center; justify-content:center;">📋</button>
-          <input id="custom_db_url" class="ltr" type="text" readonly onfocus="this.dataset.userInspecting='1'" onblur="delete this.dataset.userInspecting" placeholder="---" style="flex:1; min-width:0; margin-top:0; overflow-x:auto; text-overflow:clip; background:#1e293b; color:#cbd5e1; cursor:text;">
-        </div>
-        <div id="wipe-db-wrapper" style="display:none; margin-top:8px;">
-          <button type="button" id="btn-wipe-database" onclick="requestWipeFullDatabase()" style="width:100%; padding:8px 12px; background:#450a0a; color:#fca5a5; border:1px solid #ef4444; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11.5px;">🧹 پاکسازی کامل دیتابیس و بازنشانی سوابق</button>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:7px; border-top:1px dashed #334155;">
-          <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:10.5px; color:#cbd5e1; cursor:pointer;">
-            <input type="checkbox" id="db-conn-notif-chk" onchange="toggleDbConnNotif(this.checked)" style="width:14px; height:14px; margin:0; accent-color:#38bdf8;">
-            <span data-i18n="chk_db_notif">اعلان صوتی و ویبره هنگام قطع یا وصل شدن دیتابیس</span>
-          </label>
-          <span id="db-conn-notif-badge" style="font-size:10px; color:#94a3b8;">غیرفعال</span>
+      </div>
+
+      <div id="api-slot-modal">
+        <div id="api-conn-box" style="background:#0f172a; border:1px solid #f59e0b; border-radius:10px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+            <b data-i18n="api_box_title" style="color:#fbbf24; font-size:12px;">🔑 انتخاب صرافی و کلیدهای اتصال API</b>
+            <span id="api-loading-pill" class="status-pill pill-green"><span class="spin-mini"></span><span class="pill-text">...</span></span>
+            <span id="api-box-badge" style="font-size:11px; color:#fca5a5;">🔴 وارد نشده</span>
+          </div>
+          <div style="background:#1e293b; border:1px solid #334155; border-radius:8px; padding:8px; margin-bottom:8px; font-size:11px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <span><span data-i18n="ip_status_lbl">🌍 وضعیت IP فعلی شما:</span> <b id="user-ip-country" style="color:#38bdf8;">...</b></span>
+            <span id="exchange-5mkt-support" data-i18n="ex_5mkt_ok" style="color:#4ade80;">✅ پشتیبانی کامل از هر ۵ بازار</span>
+          </div>
+          <label data-i18n="lbl_ex_select">انتخاب صرافی معاملاتی</label>
+          <select id="exchange_select" onchange="onExchangeSelectChange()">
+            <option data-i18n="opt_ex_bingx" value="BINGX">صرافی بینگ‌ایکس (BingX) — پشتیبانی کامل ۵ بازار + حساب مجازی VST و واقعی USDT (نیازمند VPN غیرایران)</option>
+            <option data-i18n="opt_ex_paper" value="PAPER" selected>شبیه‌ساز داخلی ابری ($100 مجازی) — تمرین بدون نیاز به صرافی، API و فیلترشکن</option>
+          </select>
+          <div id="api-keys-inputs">
+            <label data-i18n="lbl_api_key">کلید API صرافی</label><input id="api_key" class="ltr" type="password" placeholder="API Key" oninput="onAnySettingChange()">
+            <label data-i18n="lbl_api_sec">کلید Secret صرافی</label><input id="api_secret" class="ltr" type="password" placeholder="Secret Key" oninput="onAnySettingChange()">
+          </div>
+          <button type="button" data-i18n="btn_reg_api" class="btn-primary" style="margin-top:10px; background:#16a34a;" onclick="registerExchangeApi()">🔐 بررسی قوانین صرافی، کنترل IP و ثبت اتصال</button>
         </div>
       </div>
     </div>
-    <div id="tg-slot-modal"></div>
-    <div id="api-slot-modal"></div>
-    <div id="conn-modal-empty" style="text-align:center; padding:14px; color:#94a3b8; font-size:11.5px; background:#0f172a; border-radius:8px;">
-      All active connections are managed above; disconnected forms appear on the main screen. / سایر فرم‌های اتصال در صورت متصل نبودن در صفحه اصلی در دسترس هستند.
+
+    <div id="sys-subpanel-1" style="display:none;">
+      <div id="tg-slot-modal">
+        <div id="tg-conn-box" style="background:#0f172a; border:1px solid #0ea5e9; border-radius:10px; padding:12px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px; width:100%;">
+            <b data-i18n="sys_tg_sec" style="color:#38bdf8; font-size:12px;">📨 اتصال ربات گزارش‌دهنده تلگرام</b>
+            <span id="tg-loading-pill" class="status-pill pill-purple"><span class="spin-mini"></span><span class="pill-text">...</span></span>
+            <div style="display:flex; align-items:center; gap:6px; margin-inline-start:auto;">
+              <span id="tg-box-badge" style="font-size:11px; color:#fca5a5;">🔴 متصل نیست</span>
+              <button type="button" data-i18n="btn_tg_guide" class="btn-help" style="background:#0ea5e9; color:#0f172a;" onclick="toggleTgGuide()">📘 راهنمای ساخت ربات</button>
+            </div>
+          </div>
+          <div id="tg-guide-panel" class="help-box" style="border-color:#0ea5e9; margin-top:6px; margin-bottom:8px; display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #334155; padding-bottom:4px;">
+              <b style="color:#38bdf8; font-size:12px;">🤖 آموزش گام‌به‌گام ساخت ربات تلگرام و دریافت Token و Chat ID</b>
+              <button type="button" onclick="toggleTgGuide()" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer; font-size:10.5px;">بستن</button>
+            </div>
+            <ol style="margin:0; padding-right:18px; line-height:1.85; font-size:11.5px;">
+              <li><b>مرحله ۱ (ساخت ربات و دریافت Bot Token):</b> در تلگرام عبارت <code>@BotFather</code> (با تیک آبی) را جستجو و باز کنید و دکمه <b>Start</b> را بزنید.</li>
+              <li>دستور <code>/newbot</code> را ارسال کنید. سپس یک نام دلخواه برای ربات (مثلاً <code>My Trade Alert</code>) بفرستید.</li>
+              <li>در ادامه یک نام کاربری انگلیسی که حتماً به کلمه <code>bot</code> ختم شود (مثلاً <code>AliTrade2026_bot</code>) ارسال کنید. بلافاصله پیام تبریک حاوی یک کد طولانی (مانند <code>7123456789:AAH...</code>) نمایش داده می‌شود؛ آن را کپی کرده و در کادر <b>«توکن ربات تلگرام (Bot Token)»</b> قرار دهید.</li>
+              <li><b>مرحله ۲ (فعال‌سازی ربات شخصی):</b> در همان پیام <code>@BotFather</code> روی لینک آبی ربات خودتان (<code>t.me/YourBotName</code>) کلیک کنید و حتماً دکمه <b>Start</b> را در ربات جدید بزنید.</li>
+              <li><b>مرحله ۳ (دریافت شناسه عددی Chat ID):</b> در تلگرام ربات <code>@userinfobot</code> را جستجو و <b>Start</b> کنید؛ عدد <b>Id</b> شما نمایش داده می‌شود. آن را در کادر <b>«شناسه عددی چت (Chat ID)»</b> وارد نمایید.</li>
+              <li><b>مرحله ۴ (تست اتصال):</b> گزینه «ارسال گزارش به تلگرام» را روی <b>روشن</b> بگذارید و دکمه <b>«📨 تست و ثبت اتصال تلگرام»</b> را بزنید.</li>
+            </ol>
+          </div>
+          <div class="grid-3">
+            <div><label data-i18n="lbl_tg_send">ارسال گزارش به تلگرام</label><select id="tg_enabled" onchange="onAnySettingChange()"><option data-i18n="opt_off" value="false" selected>خاموش</option><option data-i18n="active_word" value="true">روشن</option></select></div>
+            <div><label data-i18n="lbl_tg_token" style="line-height:1.35;">توکن ربات تلگرام (Bot Token)</label><input id="tg_token" class="ltr" type="password" placeholder="123456:ABC-DEF..." oninput="onAnySettingChange()"></div>
+            <div><label data-i18n="lbl_tg_chat">شناسه عددی چت (Chat ID)</label><input id="tg_chat_id" class="ltr" type="text" placeholder="123456789" oninput="onAnySettingChange()"></div>
+          </div>
+          <div class="grid-2">
+            <button type="button" data-i18n="btn_test_tg" class="btn-tg" onclick="testTelegram()">📨 تست و ثبت اتصال تلگرام</button>
+            <button type="button" data-i18n="btn_sim_sig" class="btn-sim" onclick="simulateSignal()">🧪 تست شبیه‌سازی سیگنال</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#0f172a; border:1px solid #4f46e5; border-radius:10px; padding:12px;">
+        <h4 data-i18n="sys_alert_sec" style="margin:0 0 8px 0; color:#fbbf24; font-size:12.5px;">🔔 تنظیمات هشدار، ویبره و بیدارسازی گوشی</h4>
+        <div class="grid-2">
+          <div><label data-i18n="sys_sound_lbl">اعلان مرورگر و ویبره</label><select id="sound_enabled" onchange="requestNotifPerm(); onAnySettingChange();"><option data-i18n="opt_on_sound" value="true" selected>روشن (پخش اعلان و ویبره)</option><option data-i18n="opt_off" value="false">خاموش</option></select></div>
+          <div><label data-i18n="sys_miss_lbl">هشدار موقعیت از دست رفته</label><select id="missed_alert" onchange="onAnySettingChange()"><option data-i18n="opt_on_miss" value="true" selected>روشن (اعلام فرصت‌ها)</option><option data-i18n="opt_off" value="false">خاموش</option></select></div>
+        </div>
+        <div style="margin-top:8px;">
+          <button type="button" id="btn-wake-test" data-i18n="btn_wake_test" onclick="testMobileAlertNow()" style="width:100%; padding:9px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">🔔 تست بیدارسازی گوشی (۱۰ ثانیه)</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sys-subpanel-2" style="display:none;">
+      <div style="background:#0f172a; border:1px solid #0284c7; border-radius:10px; padding:12px; margin-bottom:10px;">
+        <h4 data-i18n="sys_tz_sec" style="margin:0 0 8px 0; color:#38bdf8; font-size:12.5px;">🕒 تنظیمات منطقه زمانی و نوع تقویم نمایشی (بدون تغییر در دیتابیس)</h4>
+        <div class="grid-2">
+          <div>
+            <label data-i18n="sys_tz_lbl">منطقه زمانی نمایش ساعت‌ها</label>
+            <select id="display_timezone" onchange="onDisplayTimePrefsChange()">
+              <option data-i18n="tz_utc" value="UTC" selected>🌐 زمان فعلی سیستم (UTC)</option>
+              <option data-i18n="tz_tehran" value="Asia/Tehran">🇮🇷 تهران (ایران — +03:30)</option>
+              <option data-i18n="tz_dubai" value="Asia/Dubai">🇦🇪 دبی (امارات — +04:00)</option>
+              <option data-i18n="tz_istanbul" value="Europe/Istanbul">🇹🇷 استانبول (ترکیه — +03:00)</option>
+              <option data-i18n="tz_london" value="Europe/London">🇬🇧 لندن (انگلیس — GMT/BST)</option>
+              <option data-i18n="tz_berlin" value="Europe/Berlin">🇩🇪 فرانکفورت / آمستردام (اروپا)</option>
+              <option data-i18n="tz_ny" value="America/New_York">🇺🇸 نیویورک (بازار آمریکا — EST)</option>
+              <option data-i18n="tz_tokyo" value="Asia/Tokyo">🇯🇵 توکیو (ژاپن — +09:00)</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="sys_cal_lbl">نوع تقویم تاریخ (نمایش و اکسل)</label>
+            <button type="button" id="btn-toggle-calendar" onclick="toggleDisplayCalendar()" style="width:100%; height:36px; margin-top:0; background:#1e293b; color:#fbbf24; border:2px solid #38bdf8; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">📅 تقویم میلادی (روز-ماه)</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:11px; color:#cbd5e1; cursor:pointer;">
+            <input type="checkbox" id="db-conn-notif-chk" onchange="toggleDbConnNotif(this.checked)" style="width:15px; height:15px; margin:0; accent-color:#38bdf8;">
+            <span data-i18n="chk_db_notif">اعلان صوتی و ویبره هنگام قطع یا وصل شدن دیتابیس</span>
+          </label>
+          <span id="db-conn-notif-badge" style="font-size:10.5px; color:#94a3b8;">غیرفعال</span>
+        </div>
+        <div id="wipe-db-wrapper" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #334155;">
+          <button type="button" id="btn-wipe-database" onclick="requestWipeFullDatabase()" style="width:100%; padding:9px 12px; background:#450a0a; color:#fca5a5; border:1px solid #ef4444; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11.5px;">🧹 پاکسازی کامل دیتابیس و بازنشانی سوابق</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px; padding-top:10px; border-top:1px solid #334155;">
+      <button type="button" data-i18n="done_close_btn" onclick="toggleConnModal(false)" style="width:100%; padding:10px; background:#0284c7; color:#ffffff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12.5px;">✅ تایید و بستن پنجره</button>
     </div>
   </div>
 </div>
@@ -1868,7 +1894,7 @@
             window.latestFullSettings.single_auto_map = window.latestFullSettings.single_auto_map || new Object();
             window.latestFullSettings.single_auto_map[scopeKey] = false;
           }
-          showSaveToast("🛑 معاملات خودکار " + labelFa + " متوقف شد");
+          showSaveToast("🛑 معاملات خودکار " + cleanScopeName + " متوقف شد");
           await syncAll();
           openClosePositionsModal();
         },
@@ -1939,8 +1965,9 @@
 
   async function checkUserIpCountry() {
     const lbl = document.getElementById("user-ip-country");
+    const ipSvcUrl = ["https://", "ipwho.", "is"].join("");
     try {
-      const r = await fetch("https://ipwho.is");
+      const r = await fetch(ipSvcUrl);
       if (r.ok) {
         const j = await r.json();
         if (j && j.country_code) {
@@ -1950,6 +1977,11 @@
           if (blocked.includes(detectedCountryCode)) {
             lbl.innerText = "🔴 " + cName + " (" + detectedCountryCode + ") - " + L("ip_blocked");
             lbl.style.color = "#f87171";
+            const acctCur = document.getElementById("account_mode");
+            if (acctCur && acctCur.value !== "PAPER") {
+              acctCur.value = "PAPER";
+              enforceAllRules();
+            }
           } else {
             lbl.innerText = "🟢 " + cName + " (" + detectedCountryCode + ") - " + L("ip_allowed");
             lbl.style.color = "#4ade80";
@@ -1958,7 +1990,9 @@
         }
       }
     } catch (e) {}
-    lbl.innerText = "⚠️ نامشخص (حتماً VPN غیر از ایران/آمریکا روشن باشد)";
+    lbl.innerText = getCurrentUiLang() === "en"
+      ? "⚠️ Unknown (Ensure non-restricted VPN is ON)"
+      : "⚠️ نامشخص (حتماً VPN غیر از ایران/آمریکا روشن باشد)";
     lbl.style.color = "#fbbf24";
     return "";
   }
@@ -2089,6 +2123,32 @@
     }
   }
 
+  function switchSysSubTab(idx) {
+    document.querySelectorAll(".sys-subtab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+    [0, 1, 2].forEach(i => {
+      const p = document.getElementById("sys-subpanel-" + i);
+      if (p) p.style.display = (i === idx) ? "block" : "none";
+    });
+    if (typeof alignAllSelectsByMajority === "function") {
+      alignAllSelectsByMajority(document.getElementById("conn-modal"));
+    }
+  }
+
+  function applyNoDatabaseLockState(isDbReady) {
+    const newsBar = document.getElementById("news-shield-bar");
+    const tabsBar = document.querySelector(".tabs");
+    const tab0 = document.getElementById("tab-0");
+    const tab1 = document.getElementById("tab-1");
+    const tab2 = document.getElementById("tab-2");
+    const tab3 = document.getElementById("tab-3");
+    const guideBox = document.getElementById("db-initial-guide-box");
+    const lockTargets = [newsBar, tabsBar, tab0, tab1, tab2, tab3];
+    lockTargets.forEach(el => {
+      if (el) el.classList.toggle("app-locked-no-db", !isDbReady);
+    });
+    if (guideBox) guideBox.style.display = isDbReady ? "none" : "block";
+  }
+
   function refreshConnectionLayout(dbConnected) {
     const isDbOk = (dbConnected !== undefined) ? dbConnected : Boolean(USER_GSHEET_URL);
     const tgToken = document.getElementById("tg_token").value.trim();
@@ -2101,8 +2161,9 @@
 
     const showDbInMain = !isDbOk;
     (showDbInMain ? document.getElementById("db-slot-main") : document.getElementById("db-slot-modal")).appendChild(document.getElementById("db-conn-card"));
-    (isTgOk ? document.getElementById("tg-slot-modal") : document.getElementById("tg-slot-main")).appendChild(document.getElementById("tg-conn-box"));
-    (isApiOk ? document.getElementById("api-slot-modal") : document.getElementById("api-slot-main")).appendChild(document.getElementById("api-conn-box"));
+    document.getElementById("tg-slot-modal").appendChild(document.getElementById("tg-conn-box"));
+    document.getElementById("api-slot-modal").appendChild(document.getElementById("api-conn-box"));
+    applyNoDatabaseLockState(isDbOk);
 
     document.getElementById("tg-box-badge").innerText = isTgOk ? L("tg_connected_badge") : L("tg_disconnected_badge");
     document.getElementById("tg-box-badge").style.color = isTgOk ? "#4ade80" : "#fca5a5";
@@ -2110,17 +2171,39 @@
     document.getElementById("api-box-badge").style.color = isApiOk ? "#4ade80" : "#fca5a5";
 
     document.getElementById("mini-status-dots").innerText = `(${L("db_word")} ${isDbOk ? "🟢" : "🔴"} | ${L("tg_word")} ${isTgOk ? "🟢" : "🔴"} | ${L("ex_word")} ${isApiOk ? "🟢" : "🔴"})`;
-    document.getElementById("conn-modal-empty").style.display = (isDbOk || isTgOk || isApiOk) ? "none" : "block";
     refreshWalletDisplay();
   }
 
   function onAccountModeChange() {
-    const acct = document.getElementById("account_mode").value;
+    const acctEl = document.getElementById("account_mode");
+    const acct = acctEl.value;
     const exEl = document.getElementById("exchange_select");
     if (acct === "PAPER") {
       exEl.value = "PAPER";
       document.getElementById("api-keys-inputs").style.display = "none";
     } else {
+      const apiKey = document.getElementById("api_key").value.trim();
+      const apiSec = document.getElementById("api_secret").value.trim();
+      const blockedCountries = new Array("IR", "US", "CA", "CN", "HK", "SG", "GB", "KP", "SY", "CU");
+      const isIpBlocked = detectedCountryCode && blockedCountries.includes(detectedCountryCode);
+      const modeNameLabel = acctEl.options[acctEl.selectedIndex].text;
+
+      if (isIpBlocked) {
+        acctEl.value = "PAPER";
+        exEl.value = "PAPER";
+        document.getElementById("api-keys-inputs").style.display = "none";
+        enforceAllRules();
+        alert(L("acct_err_blocked_ip", { mode: modeNameLabel, ip: detectedCountryCode }));
+        return;
+      }
+      if (!apiKey || !apiSec || apiKey === "••••••••") {
+        acctEl.value = "PAPER";
+        exEl.value = "PAPER";
+        document.getElementById("api-keys-inputs").style.display = "none";
+        enforceAllRules();
+        alert(L("acct_err_no_api", { mode: modeNameLabel }));
+        return;
+      }
       exEl.value = "BINGX";
       document.getElementById("api-keys-inputs").style.display = "block";
     }
@@ -2284,7 +2367,7 @@
           el.style.opacity = "1";
           return;
         }
-        if (!el.closest("#tg-slot-main") && !el.closest("#api-slot-main")) {
+        if (true) {
           if (effectiveLock) {
             el.disabled = true;
             if (el.classList.contains("btn-reset") || el.classList.contains("num-step-btn")) { el.style.opacity = "0.45"; el.style.cursor = "not-allowed"; }
@@ -3358,19 +3441,40 @@
     }
   }
 
+  let initialSyncStepTimer = null;
+  let initialSyncCurrentStep = 1;
+
+  function renderInitialSyncStepUI() {
+    const t = document.getElementById("initial-sync-banner-text");
+    const bar = document.getElementById("initial-sync-progress-bar");
+    const stepKey = "sync_step_" + initialSyncCurrentStep;
+    if (t) t.innerText = L(stepKey);
+    if (bar) bar.style.width = (initialSyncCurrentStep * 25) + "%";
+  }
+
   function updateInitialSyncBanner(show) {
     const b = document.getElementById("initial-sync-banner");
-    const t = document.getElementById("initial-sync-banner-text");
     if (!b) return;
     if (show && USER_GSHEET_URL && (!lastMarketData || !Number(lastMarketData.current_price))) {
-      const isEnB = (typeof getCurrentUiLang === "function" && getCurrentUiLang() === "en");
-      if (t) {
-        t.innerText = isEnB
-          ? "⏳ Syncing live market prices, news shield & charts from cloud server..."
-          : "⏳ در حال دریافت و همگام‌سازی قیمت‌های زنده، اخبار و نمودارها از سرور ابری...";
+      if (b.style.display !== "flex") {
+        initialSyncCurrentStep = 1;
+        renderInitialSyncStepUI();
+        b.style.display = "flex";
+        clearInterval(initialSyncStepTimer);
+        initialSyncStepTimer = setInterval(() => {
+          if (lastMarketData && Number(lastMarketData.current_price) > 0) {
+            updateInitialSyncBanner(false);
+            return;
+          }
+          if (initialSyncCurrentStep < 4) initialSyncCurrentStep++;
+          renderInitialSyncStepUI();
+        }, 3200);
+      } else {
+        renderInitialSyncStepUI();
       }
-      b.style.display = "flex";
     } else {
+      clearInterval(initialSyncStepTimer);
+      initialSyncStepTimer = null;
       b.style.display = "none";
     }
   }
@@ -4831,14 +4935,16 @@
     if (USER_GSHEET_URL) {
       document.getElementById("custom_db_url").value = USER_GSHEET_URL;
       updateDbBadge(false, isEnInit ? "Connecting..." : "در حال اتصال...", true);
+      updateInitialSyncBanner(true);
       await syncAll();
       if (!lastMarketData || !Number(lastMarketData.current_price)) {
-        showSaveToast(isEnInit ? "⏳ Syncing live market prices & charts from cloud..." : "⏳ در حال دریافت و همگام‌سازی قیمت‌های زنده و نمودارها...");
+        updateInitialSyncBanner(true);
       }
       fetchCloudChart(activeChartAsset, activeChartTf);
       fetchCloudNews(true);
     } else {
       updateDbBadge(false, L("db_disconnected_badge"), false);
+      applyNoDatabaseLockState(false);
     }
   }
 
@@ -5089,7 +5195,7 @@
     const handleLockedTap = (ev) => {
       const card = document.getElementById("params-settings-card");
       if (!card || !card.contains(ev.target)) return;
-      if (ev.target.closest("#tg-slot-main") || ev.target.closest("#api-slot-main") || ev.target.id === "footer-terms-chk") return;
+      if (ev.target.id === "footer-terms-chk") return;
       const targetCtrl = ev.target.closest("input, select, .num-step-btn, .num-step-wrap");
       if (!targetCtrl) return;
       const actualInp = targetCtrl.classList.contains("num-step-wrap")
