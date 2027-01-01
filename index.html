@@ -3035,7 +3035,6 @@
     fetchCloudChart(asset, tfToUse);
     renderPrimaryStats();
     renderNewsBox();
-    if (manual || fromTopCard) fetchCloudNews(true);
     redrawChart();
   }
 
@@ -3184,35 +3183,6 @@
     }
   }
 
-  let isSyncingNewsPipeline = false;
-  async function fetchCloudNews(force) {
-    const curNs = (window.latestNewsShield) || (lastMarketData && lastMarketData.news_shield) || null;
-    if (curNs && !force) {
-      window.latestNewsShield = curNs;
-      renderNewsBox();
-      return;
-    }
-    if (isSyncingNewsPipeline) return;
-    isSyncingNewsPipeline = true;
-    try {
-      if (USER_GSHEET_URL) {
-        const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-        const rG = await fetch(USER_GSHEET_URL + sep + "action=fetch_news_shield&_t=" + Date.now());
-        if (rG.ok) {
-          const jG = await rG.json();
-          if (jG && jG.ok && jG.news_shield) {
-            window.latestNewsShield = jG.news_shield;
-            if (lastMarketData) lastMarketData.news_shield = jG.news_shield;
-            window._lastRenderedNewsRepoSig = "";
-            renderNewsBox();
-          }
-        }
-      }
-    } catch (e2) {} finally {
-      isSyncingNewsPipeline = false;
-    }
-  }
-
   function refineFinancialPersian(txt) {
     if (!txt) return "";
     let out = String(txt)
@@ -3331,6 +3301,13 @@
     const clientWknd = (uDay === 6) || (uDay === 5 && uHr >= 22) || (uDay === 0 && uHr < 22);
     const isTradClosedNow = (scope !== "BTC") && (Boolean(calInfo.tradClosed) || (scope === "USDJPY" && Boolean(calInfo.jpyClosed)) || clientWknd);
     const holDays = isTradClosedNow ? Math.max(1, Number(calInfo.holidayDaysCount || (uDay === 0 ? 1 : 2))) : 0;
+    const mktBadgeEl = document.getElementById("news-market-badge");
+    if (mktBadgeEl) {
+      const mktStateTag = scope === "BTC"
+        ? L("mkt_session_247")
+        : (isTradClosedNow ? L("mkt_session_closed") : L("mkt_session_open"));
+      mktBadgeEl.innerHTML = (labelMap[scope] || L("mkt_btc")) + " <span style='font-size:10px; color:" + (isTradClosedNow ? "#fbbf24" : "#4ade80") + ";'>" + mktStateTag + "</span>";
+    }
 
     const formatSmartCalmDuration = (totHrs, holidayDays) => {
       const hSafe = Math.max(1, Number(totHrs || 1));
@@ -3374,7 +3351,9 @@
     if (items.length > 0) {
       window.persistedMarketNews[scope] = items;
     } else if (Array.isArray(window.persistedMarketNews[scope]) && window.persistedMarketNews[scope].length > 0) {
-      items.push.apply(items, window.persistedMarketNews[scope]);
+      const validCached = window.persistedMarketNews[scope].filter(x => !x.expires_at || Number(x.expires_at) > nowTsNews);
+      window.persistedMarketNews[scope] = validCached;
+      if (validCached.length > 0) items.push.apply(items, validCached);
     }
 
     const listDiv = document.getElementById("news-items-container");
@@ -5109,7 +5088,6 @@
         updateInitialSyncBanner(true);
       }
       fetchCloudChart(activeChartAsset, activeChartTf);
-      fetchCloudNews(true);
     } else {
       updateDbBadge(false, L("db_disconnected_badge"), false);
       applyNoDatabaseLockState(false);
@@ -5162,7 +5140,6 @@
       } catch (eWr) {}
     })();
     fetchCloudChart(activeChartAsset, activeChartTf);
-    fetchCloudNews(true);
     showSaveToast(
       shouldUpdateMaster
         ? (isEnFin ? "✅ Database connected & updated in administrator sheet." : "✅ دیتابیس متصل و آدرس آن در شیت مدیر به‌روزرسانی شد.")
@@ -7204,7 +7181,6 @@
       verifyAccessFromMaster(GATE_USER_ID, GATE_FULL_NAME, false, true);
     }
   }, 30000);
-  setInterval(() => fetchCloudNews(false), 180000);
 </script>
 </body>
 </html>
