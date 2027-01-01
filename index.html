@@ -4742,13 +4742,14 @@
             : null;
           const fundDisplayHtml = formatFundInitFinalHtml(vInit, vFinal, isResolved);
 
-          const optMarkM = ((m.auto_opt_sl || m.auto_opt_tp) ? "⚡ " : "") + getSourceBadgeIcon(m);
+          const optMarkM = ((m.auto_opt_sl || m.auto_opt_tp || m.partial_done) ? "⚡ " : "") + getSourceBadgeIcon(m);
           const symTwoLineM = formatSymbolTwoLineHtml(m.symbol, optMarkM);
           const mOpenMsUi = m.time ? new Date(String(m.time).replace(" ", "T") + "Z").getTime() : Date.now();
           const mHeldHrsUi = Math.max(0, (Date.now() - (isNaN(mOpenMsUi) ? Date.now() : mOpenMsUi)) / 3600000);
+          const mRemMrgUi = m.partial_done ? (vInit * 0.50) : vInit;
           const feeMissed = (m.fee_total !== undefined && Number(m.fee_total) > 0)
             ? Number(m.fee_total)
-            : calcCompoundFeeClient(akMissed, vInit, vInit, Number(m.leverage || 2), mHeldHrsUi).totalFee;
+            : calcCompoundFeeClient(akMissed, vInit, mRemMrgUi, Number(m.leverage || 2), mHeldHrsUi).totalFee;
           const vals = new Array(
             timeAgeHtml,
             symTwoLineM,
