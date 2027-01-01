@@ -5414,7 +5414,19 @@
           globalTrades = new Array();
           lastMissedSignals = new Array();
           lastOpenPositions = new Array();
+          pendingTradeLocks.auto5 = false;
+          pendingTradeLocks.singles = new Object();
+          pendingTradeLocks.missedIds.clear();
           window.latestShadowAudit = { wins: 0, losses: 0, open: new Array() };
+          window.latestFullSettings = Object.assign(window.latestFullSettings || new Object(), {
+            auto_5_active: false,
+            single_auto_map: new Object(),
+            auto_trade: false
+          });
+          document.getElementById("auto").value = "false";
+          enforceAllRules();
+          updateActiveAutoMonitorDisplay();
+          clearBacktestResults();
           window._lastTradesSig = "";
           window._lastMissedSig = "";
           window._lastOpenPosSig = "";
